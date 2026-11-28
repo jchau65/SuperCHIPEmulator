@@ -41,6 +41,9 @@ module ps2_keypad #(
     reg ps2_clk_f = 1'b1;
     reg ps2_clk_f_prev = 1'b1;
     always @(posedge clk) begin 
-        
-    end
-endmodule
+        filt_sr <= {filt_sr[FILTER_LEN-2:0], ps2_clk_s};
+        if (&filt_sr) ps2_clk_f <= 1'b1;
+        else if (~|filt_sr) ps2_clk_f <= 1'b0;
+        ps2_clk_f_prev <= ps2_clk_f;
+    end 
+endmodule 
