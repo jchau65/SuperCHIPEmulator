@@ -30,20 +30,51 @@ module ps2_keypad #(
     reg [1:0] clk_sync = 2'b11; 
     reg [1:0] data_sync = 2'b11;
     always @(posedge clk) begin
-       clk_sync <= {clk_sync[0], ps2_clk};
-       data_sync <= {data_sync[0], ps2_data}; 
+       clk_sync <= {clk_sync[0], ps2_clk}; // first bit carries the value of ps2_clk one cycle delayed, effectively
+                                           // second bit carries the raw value of ps2_clk
+       data_sync <= {data_sync[0], ps2_data}; // first bit carries the value of ps2_data one cycle delayed, effectively. 
+                                              // second bit carries the raw value of ps2_data
     end
-    wire ps2_clk_s = clk_sync[1];
-    wire ps2_data_s = data_sync[1];
+    wire ps2_clk_s = clk_sync[1]; // wire to carry out the synchronized signal of ps2_clk
+    wire ps2_data_s = data_sync[1]; // wire to carry out the syncrhonized signal of ps2_data
 
     // ------------ Glitch filter on PS/2 clock ------------
-    reg [FILTER_LEN-1:0] filt_sr = {FILTER_LEN{1'b1}};
-    reg ps2_clk_f = 1'b1;
+    reg [FILTER_LEN-1:0] filt_sr = {FILTER_LEN{1'b1}}; // initial value of filter: 8'b11111111
+    reg ps2_clk_f = 1'b1; 
     reg ps2_clk_f_prev = 1'b1;
     always @(posedge clk) begin 
-        filt_sr <= {filt_sr[FILTER_LEN-2:0], ps2_clk_s};
-        if (&filt_sr) ps2_clk_f <= 1'b1;
-        else if (~|filt_sr) ps2_clk_f <= 1'b0;
-        ps2_clk_f_prev <= ps2_clk_f;
+        filt_sr <= {filt_sr[FILTER_LEN-2:0], ps2_clk_s}; // shifts everything one bit to the left and 
+                                                         // makes the last bit the value of ps2_clk_s
+
+        // if every bit is 1                                                 
+        if (&filt_sr) 
+            ps2_clk_f <= 1'b1;
+
+        // if every bit is 0
+        else if (~|filt_sr) 
+            ps2_clk_f <= 1'b0;
+
+        ps2_clk_f_prev <= ps2_clk_f; // sets the previous value of ps2_clk_f to this variable
     end 
+    wire fall = ps2_clk_f_prev & ~ps2_clk_f; // returns one on the falling edge
+
+    // ------------ Frame Receiver ------------
+    reg [10:0] frame;      // uses LSB-first: frame[0] = start bit
+    reg [3:0]  bit_count;
+    reg [16:0] idle_count;
+    reg [7:0]  rx_byte;
+    reg        rx_valid;   // 1-cycle pulse when rx_bite is a good byte
+
+    always @(posedge clk) begin
+        rx_valid <= 1'b0;
+        if (!rst_n) begin
+            frame <= 11'd0;
+            bit_count <= 4'd0;
+            idle_count <= 17'd0;
+            rx_byte <= 8'd0;
+        end else if (fall) begin // run on the falling edge of ps2_clk
+            
+        end 
+    end
+
 endmodule 
