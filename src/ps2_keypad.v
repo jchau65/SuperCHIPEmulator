@@ -73,7 +73,11 @@ module ps2_keypad #(
             idle_count <= 17'd0;
             rx_byte <= 8'd0;
         end else if (fall) begin // run on the falling edge of ps2_clk
-            
+            idle_count <= 17'd0;
+            frame <= {ps2_data_s, frame[10:1]}; // shifts right, ps2_data_s becomes MSB
+            if (bit_count == 4'd10) begin  
+                bit_count <= 4'd0;
+            end
         end 
     end
 
