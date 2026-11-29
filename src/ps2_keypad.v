@@ -82,8 +82,8 @@ module ps2_keypad #(
                                                    // until the clock cycle is over
                     ps2_data_s == 1'b1 &&          // stop bit
                     ^frame[10:2] == 1'b1) begin    // odd parity over data+parity
-                    rx_byte <= frame[9:2];
-                    rx_valid <= 1'b1;
+                    rx_byte <= frame[9:2];         // data byte
+                    rx_valid <= 1'b1;              // if full frame is valid --> proceed to decoding
                 end 
             end else begin
                 bit_count <= bit_count + 4'd1; // increments bit_count, when it is correct then we can take full byte
@@ -91,4 +91,30 @@ module ps2_keypad #(
         end 
     end
 
+    // ------------ Decoding scan code to hex key ------------
+    reg map_hit;
+    reg [3:0] map_key;
+    always @(*) begin
+        map_hit = 1'b1;
+        map_key = 4'h0;
+        case (rx_byte)
+            8'h16: map_key = 4'h1;  // 1 -> 1
+            8'h1E: map_key = 4'h2;  // 2 -> 2
+            8'h26: map_key = 4'h3;  // 3 -> 3
+            8'h25: map_key = 4'hC;  // 4 -> C
+            8'h15: map_key = 4'h4;  // Q -> 4
+            8'h1D: map_key = 4'h5;  // W -> 5
+            8'h24: map_key = 4'h6;  // E -> 6
+            8'h2D: map_key = 4'hD;  // R -> D
+            8'h1C: map_key = 4'h7;  // A -> 7
+            8'h1B: map_key = 4'h8;  // S -> 8
+            8'h23: map_key = 4'h9;  // D -> 9
+            8'h2B: map_key = 4'hE;  // F -> E
+            8'h1A: map_key = 4'hA;  // Z -> A
+            8'h22: map_key = 4'h0;  // X -> 0
+            8'h21: map_key = 4'hB;  // C -> B
+            8'h2A: map_key = 4'hF;  // V -> F
+            default: map_hit = 1'b0; // nothing is hit
+        endcase
+    end    
 endmodule 
