@@ -19,6 +19,8 @@
 `timescale 1ns / 1ps
 
 module ps2_keypad_tb;
+    localparam PRINT_SUCCESSES = 1'b1; // 1 to print successes
+
     reg clk = 1'b0;
     reg rst = 1'b1;
     reg ps2_clk = 1'b1; // PS/2 lines idle high
@@ -113,5 +115,21 @@ module ps2_keypad_tb;
     endtask
 
     // ------------ expect_state() function for checking ------------
-    
+    task expect_state;
+        input [15:0] exp_keeb;
+        input [3:0] exp_last;
+        input [8*40-1:0] what;
+        begin
+            #1000; //let the last frame settle through the pipeline
+            checks = checks + 1;
+            if (keeb !== exp_keeb || keeb_last !== exp_last) begin
+                errors = errors + 1;
+                $display("FAIL [%0s] keeb=%h (exp %h)  keeb_last=%h (exp %h)",
+                         what, keeb, exp_keeb, keeb_last, exp_last);
+            end else if (PRINT_SUCCESSES) begin
+                $display("ok   [%0s] keeb=%h (exp %h)  keeb_last=%h (exp %h)",
+                         what, keeb, exp_keeb, keeb_last, exp_last);
+            end
+        end
+    endtask
 endmodule
