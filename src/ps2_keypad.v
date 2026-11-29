@@ -19,7 +19,7 @@ module ps2_keypad #(
     parameter TIMEOUT = 17'd100_100
 ) (
     input wire        clk,       // 100 MHz board clock
-    input wire        rst_n,     // active-high synchronous reset which sets all keys to released
+    input wire        rst,     // active-high synchronous reset which sets all keys to released
     input wire        ps2_clk,   // keyboard clock (10 - 16.7 kHz)
     input wire        ps2_data,  // keyboard data
     output reg [15:0] keeb,      // bit k = 1 while hex key k is held
@@ -67,7 +67,7 @@ module ps2_keypad #(
 
     always @(posedge clk) begin
         rx_valid <= 1'b0;
-        if (rst_n) begin
+        if (rst) begin
             frame <= 11'd0;
             bit_count <= 4'd0;
             idle_count <= 17'd0;
