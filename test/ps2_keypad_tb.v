@@ -46,7 +46,10 @@ module ps2_keypad_tb;
     // ------------ Keyboard model helper functions ------------
     
     // send one frame
-    task send_frame(input [7:0] data, input bad_parity);
+    // had to rewrite this in old verilog style because verilog extension was screaming at me
+    task send_frame;
+        input [7:0] data;
+        input bad_parity;
         reg [10:0] f;
         integer i;
         begin
