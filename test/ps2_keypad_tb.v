@@ -43,6 +43,24 @@ module ps2_keypad_tb;
     integer errors = 0;
     integer checks = 0;
 
-    // ------------ Test 1 - Reset ------------
+    // ------------ Keyboard model helper functions ------------
     
+    // send one frame
+    task send_frame(input [7:0] byte, input bad_parity);
+        reg [10:0] f;
+        integer i;
+        begin
+            f = {1'b1, ~^b ^ bad_parity, byte, 1'b0} // stop, parity, data, start
+            for (i = 0; i < 11; i = i + 1) begin
+                ps2_data = f[i];
+                #(HALF_BIT / 2);
+                ps2_clk = 1'b0;
+                #HALF_BIT;
+                ps2_clk = 1'b1;
+                #(HALF_BIT /2);
+            end
+            ps2_data = 1'b1;
+            #(HALF_BIT / 2); // inter-byte gap
+        end
+    endtask
 endmodule
