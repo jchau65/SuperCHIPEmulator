@@ -153,4 +153,16 @@ module ps2_keypad_tb;
         code_for[4'hE] = 8'h2B; // F -> E
         code_for[4'hF] = 8'h2A; // V -> F 
     end
+
+    // ------------ Test sequence ------------
+    integer k;
+    initial begin
+        $dumpfile("ps2_keypad_tb.vcd");
+        $dumpvars(0, ps2_keypad_tb);
+
+        // ------------ Test 1 - Reset ------------
+        repeat (10) @(posedge clk);
+        rst = 1'b1;
+        expect_state(16'h0000, 4'h0, "1 after reset");
+    end
 endmodule
