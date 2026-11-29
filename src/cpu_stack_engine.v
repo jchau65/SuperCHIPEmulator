@@ -15,7 +15,7 @@ module CPU_STACK_ENGINE(
   // stack pointer, 4-bits equiv 16 calls, or xFF bytes of stack usage 
   reg  [3:0]sp;
   wire [3:0]sp_next; // sp +/- direction
-  assign sp_next = direction ? stack + 1 : stack - 1;
+  assign sp_next = direction ? sp + 1 : sp - 1;
   assign top_val = stack[sp];
 
   integer i;

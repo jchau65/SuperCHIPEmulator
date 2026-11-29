@@ -45,6 +45,8 @@ module CPU(
   output reg [1:0] gfx_plane,
   // Dictates the current screen mode: 1 = 128 x 64, 0 = 64 x 32
   output reg hires,
+  // 1 while the graphics engine is still working, used so that the graphics engine isn’t given a command while it is executing one. The CPU should wait until it is 0 before running the next instruction
+  input gfx_busy,
   // After a DRAW, 1 if the spire turned off any pixel that was already on, else 0. The CPU copies it into VF so the game can detect hits
   input gfx_collision,
   // --- Audio! ---
@@ -75,10 +77,10 @@ module CPU(
   //            this region is *not* executable
 
   // --- General Vx registers V0-VF ---
-  wire [7:0] vx, vy; // used by opcodes generally
-  wire      reg_write; // hold through clock to write reg_waddr
-  wire [3:0]reg_waddr;
-  wire [7:0]reg_wdata;
+  wire [7:0] vx, vy;  // used by opcodes generally
+  reg      reg_write; // hold through clock to write reg_waddr
+  reg [3:0]reg_waddr;
+  reg [7:0]reg_wdata;
   // Fx55 - LD [I], Vx   Store registers V0 through Vx in   memory starting at location I.
   // save vx - vy (0x5XY2) save an inclusive range of registers to memory starting at i. (ORDER CAN BE DECENDING OR ASCENDING!)
   // saveflags vx (0xFN75) save v0-vn to flag registers. (generalizing SCHIP).
@@ -92,20 +94,20 @@ module CPU(
     .rd_y(opcode[4+:4]), .vy(vy),
     .clock(tick_fsm),
     .reset(reset || sys_reset),
-    .write(reg_write), .write_addr(reg_waddr), .write_data(reg_wdata),
+    .write(reg_write), .write_addr(reg_waddr), .write_data(reg_wdata)
   );
 
   // --- Flag Registers --- 
   wire [7:0] rfl_x; // used by opcodes generally
-  wire      rfl_write; // hold through clock to write rfl_waddr
-  wire [3:0]rfl_waddr;
-  wire [7:0]rfl_wdata;
+  reg      rfl_write; // hold through clock to write rfl_waddr
+  reg [3:0]rfl_waddr;
+  reg [7:0]rfl_wdata;
   CPU_REG_FILE flag_registers(
     .rd_x(lr_offset), .vx(rfl_x),
     .rd_y(8'b0),
     .clock(tick_fsm),
     .reset(sys_reset),
-    .write(rfl_write), .write_addr(rfl_waddr), .write_data(rfl_wdata),
+    .write(rfl_write), .write_addr(rfl_waddr), .write_data(rfl_wdata)
   );
 
   // --- Program Counter and Index Register---
@@ -143,9 +145,9 @@ module CPU(
   //            |S1B  alu <= vxvy aluo <= op || <cfg reg> | rclk <= 1 laa <= PC lab <= 2 |S1E
   // cXKK => RNG Vx<=RAND&KK
   //            |S1B  alu <= RRKK aluo <= &  || <cfg reg> | rclk <= 1 laa <= PC lab <= 2 |S1E
-  wire [7:0]alu_x;
-  wire [7:0]alu_y;
-  wire [3:0]alu_op;
+  reg [7:0]alu_x;
+  reg [7:0]alu_y;
+  reg [3:0]alu_op;
   always @(*)
     casez (opcode)
       16'h6xxx: {alu_x, alu_y, alu_op} <= {vx,   kk, 4'h0}; // COPY   KK
@@ -215,7 +217,7 @@ module CPU(
   assign keypress = &(8'd1 << vx & keeb);
 
   // store the result of comparisons that happen in opcodes
-  wire comparator; 
+  reg comparator; 
 
   always @(*)
     casez (opcode)
@@ -344,7 +346,6 @@ module CPU(
     opcode <= 16'h0000;
     fetch_large_argument <= 1'b0;
 
-    lw_end_offset <= 4'h0;
     lw_offset     <= 4'h0;
   end else if (~halted) begin
     // normal execution
@@ -448,19 +449,19 @@ module CPU(
           // state <= case () ...
           // ---
           // Fx33 - LD B, Vx   Store BCD representation of Vx in memory locations I, I+1, and I+2.
-          16'hFx33          : begin laa <= i; lw_offset <= 8'b0; lab <= 8'b0; state <= SCOMP_LD_SWMEM; end
+          16'hFx33          : begin spec_add_16b <= i; lw_offset <= 8'b0; spec_add_8b <= 8'b0; state <= SCOMP_LD_SWMEM; end
           // Fx55 - LD [I], Vx   Store registers V0 through Vx in   memory starting at location I.
           // 5XY2 save an inclusive range of registers to memory starting at i. (ORDER CAN BE DECENDING OR ASCENDING!)
-          16'hFx55, 16'h5xx2: begin laa <= i; lw_offset <= 8'b0; lab <= 8'b0; state <= SCOMP_LD_SWMEM; end
+          16'hFx55, 16'h5xx2: begin spec_add_16b <= i; lw_offset <= 8'b0; spec_add_8b <= 8'b0; state <= SCOMP_LD_SWMEM; end
           // Fx65 - LD Vx, [I]   Read  registers V0 through Vx from memory starting at location I.
           // 5XY3 load an inclusive range of registers from memory starting at i. (ORDER CAN BE DESCENDING OR ASCENDING!)
-          16'hFx65, 16'h5xx3: begin laa <= i; lw_offset <= 8'b0; lab <= 8'b0; state <= SCOMP_LD_LFMEM; end
+          16'hFx65, 16'h5xx3: begin spec_add_16b <= i; lw_offset <= 8'b0; spec_add_8b <= 8'b0; state <= SCOMP_LD_LFMEM; end
           // FN75 save v0-vn to flag registers. (generalizing SCHIP).
-          16'hFx75          : begin laa <= i; lw_offset <= 8'b0; lab <= 8'b0; state <= SCOMP_LD_SFLAG; end
+          16'hFx75          : begin spec_add_16b <= i; lw_offset <= 8'b0; spec_add_8b <= 8'b0; state <= SCOMP_LD_SFLAG; end
           // FN85 restore v0-vn from flag registers. (generalizing SCHIP).
-          16'hFx85          : begin laa <= i; lw_offset <= 8'b0; lab <= 8'b0; state <= SCOMP_LD_LWREG; end
+          16'hFx85          : begin spec_add_16b <= i; lw_offset <= 8'b0; spec_add_8b <= 8'b0; state <= SCOMP_LD_LWREG; end
           // F002 store 16 bytes starting at i in the audio pattern buffer.
-          16'hF002          : begin laa <= i; lw_offset <= 8'b0; lab <= 8'b0; state <= SCOMP_LD_LFMEM; end
+          16'hF002          : begin spec_add_16b <= i; lw_offset <= 8'b0; spec_add_8b <= 8'b0; state <= SCOMP_LD_LFMEM; end
 
           // 00FD*    Exit CHIP interpreter
           16'h00FD: begin halted <= 1'b1; end
@@ -567,7 +568,7 @@ module CPU(
         pc <= spec_add_sum[11:1];
         // put it on the bus
         mem_addr <= {4'd0, spec_add_sum[11:1], 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
-        mem_write_en <= false; // read!
+        mem_write_en <= 1'b0; // read!
         // next state
         state <= SREADHI;
       end
