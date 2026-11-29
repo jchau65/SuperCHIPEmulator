@@ -16,7 +16,7 @@
 
 module ps2_keypad #(
     parameter FILTER_LEN = 8,        // ps2_clk glitch filter length (clk cycles)
-    parameter TIMEOUT = 17'd100_100
+    parameter TIMEOUT = 17'd100_000
 ) (
     input wire        clk,       // 100 MHz board clock
     input wire        rst,     // active-high synchronous reset which sets all keys to released
@@ -88,7 +88,15 @@ module ps2_keypad #(
             end else begin
                 bit_count <= bit_count + 4'd1; // increments bit_count, when it is correct then we can take full byte
             end
-        end 
+        end else if (bit_count != 4'd0) begin
+            // mid-frame: watch for a stalled frame
+            if (idle_count == TIMEOUT) begin
+                bit_count <= 4'd0;
+                idle_count <= 17'd0;
+            end else begin
+                idle_count <= idle_count + 17'd1;
+            end
+        end
     end
 
     // ------------ Decoding scan code to hex key ------------
