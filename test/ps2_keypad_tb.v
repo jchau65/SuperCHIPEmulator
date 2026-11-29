@@ -91,4 +91,27 @@ module ps2_keypad_tb;
             send_byte(code);
         end
     endtask
+
+    // send only the first n bits of a frame, then go silent
+    task send_partial;
+        input [7:0] data;
+        input integer n;
+        reg [10:0] f;
+        integer i;
+        begin  
+            f = {1'b1, ~^data, data, 1'b0};
+            for (i = 0; i < n; i = i + 1) begin
+                ps2_data = f[i];
+                #(HALF_BIT / 2);
+                ps2_clk = 1'b0;
+                #HALF_BIT;
+                ps2_clk = 1'b1;
+                #(HALF_BIT / 2);
+            end
+            ps2_data = 1'b1;
+        end
+    endtask
+
+    // ------------ expect_state() function for checking ------------
+    
 endmodule
