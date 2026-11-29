@@ -29,8 +29,8 @@ module BCD_ENCODER(
   BCD_ADDTHREE m6(d6,c6);
   BCD_ADDTHREE m7(d7,c7);
 
-  assign decimal[2] = {c5[2:0],binary[0]}; // ones
-  assign decimal[1] = {c7[2:0],c5[3]}; // tens
-  assign decimal[0] = {c6[3],c7[3]}; // hundreds
+  assign decimal[2] = {c5[2:0], binary[0]}; // ones
+  assign decimal[1] = {c7[2:0], c5[3]}; // tens
+  assign decimal[0] = {2'b00, c6[3], c7[3]}; // hundreds
 endmodule
 

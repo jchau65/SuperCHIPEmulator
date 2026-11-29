@@ -49,11 +49,11 @@ module CPU_LARGE_adder(input c_in, input [15:0] in_large, input [7:0] in_small, 
   CPU_ALU_adder add_lower(.c_in, .a(in_large[7:0]), .b(in_small), .sum(lower_s), .c_out(lower_c));
 
   wire [7:0] upper_s_0;
-  wire [7:0] upper_c_0;
+  wire       upper_c_0;
   CPU_SLOW_adder assume_c0(.c_in(1'b0), .a(in_large[15:8]), .b(8'd0), .sum(upper_s_0), .c_out(upper_c_0));
 
   wire [7:0] upper_s_1;
-  wire [7:0] upper_c_1;
+  wire       upper_c_1;
   CPU_SLOW_adder assume_c1(.c_in(1'b1), .a(in_large[15:8]), .b(8'd0), .sum(upper_s_1), .c_out(upper_c_1));
 
   assign sum = lower_c ? {upper_s_1, lower_s} : {upper_s_0, lower_s};

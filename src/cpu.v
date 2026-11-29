@@ -104,7 +104,7 @@ module CPU(
   reg [7:0]rfl_wdata;
   CPU_REG_FILE flag_registers(
     .rd_x(lr_offset), .vx(rfl_x),
-    .rd_y(8'b0),
+    .rd_y(4'b0),
     .clock(tick_fsm),
     .reset(sys_reset),
     .write(rfl_write), .write_addr(rfl_waddr), .write_data(rfl_wdata)
@@ -131,8 +131,10 @@ module CPU(
 
   // --- THE STACK ---
   reg         stack_pp;
-  wire [11:0] stack_top;
-  CPU_STACK_ENGINE stack(
+  wire [11:1] stack_top;
+  wire [15:0] stack_top16;
+  assign stack_top16 = {4'd0, stack_top, 1'b0};
+  CPU_STACK_ENGINE stack_engine(
     .do_pp(stack_pp),
     .reset(reset || sys_reset),
     .direction(~&(opcode[12+:4] ^ 4'h2)), // check for PUSH instruction
@@ -157,7 +159,7 @@ module CPU(
       16'h7???: {alu_x, alu_y, alu_op} = {vx,   kk, 4'h4}; // ADD VX+KK
       16'h8???: {alu_x, alu_y, alu_op} = {vx,   vy, opcode[0+:4]}; // OP VX VY
       16'hC???: {alu_x, alu_y, alu_op} = {rand_src, kk, 4'h2}; // AND RAND&KK
-      default:  {alu_x, alu_y, alu_op} = 16'd0;
+      default:  {alu_x, alu_y, alu_op} = 20'd0;
     endcase
   wire [7:0]alu_result;
   wire      alu_flag;
@@ -176,7 +178,7 @@ module CPU(
   // WARNING: tm*_load must only be kept high through ONE CYCLE! failing to do this can cause problems
 
   // delay timer
-  wire tmdelay_val;
+  wire [7:0]tmdelay_val;
   reg tmdelay_load;
   CPU_Timer tmdelay(
     .in(vx),
@@ -211,13 +213,13 @@ module CPU(
 
   wire [11:0] nnn;
   assign nnn = opcode[0+:12];
-  wire [11:0] kk;
-  assign nnn = opcode[0+:8];
+  wire [7:0] kk;
+  assign kk = opcode[0+:8];
 
   // --- For Comparator Opcodes ---
   // is the current key we are checking for pressed
   wire keypress;
-  assign keypress = &(8'd1 << vx & keeb);
+  assign keypress = &((16'd1 << vx[3:0]) & keeb);
 
   // store the result of comparisons that happen in opcodes
   reg comparator; 
@@ -233,12 +235,12 @@ module CPU(
     endcase
 
   // --- Debug Interface ---
-  assign dbg_pc = pc;
+  assign dbg_pc = pc16;
   assign dbg_opcode = opcode;
 
   // --- Graphics ---
   wire [15:0]char_addr;
-  CPU_CHAR_ADDR_LUT lu1(.hex_char(vx), .hires(opcode === 16'hF?30), .address(char_addr));
+  CPU_CHAR_ADDR_LUT lu1(.hex_char(vx[3:0]), .hires(opcode === 16'hF?30), .address(char_addr));
   assign gfx_i = i;
   assign gfx_x = vx;
   assign gfx_y = vy;
@@ -246,18 +248,18 @@ module CPU(
   always @(*)
     casez (opcode)
       // 00E0 => GPU CLEAR
-      16'h00E0: begin gfx_cmd = 3'd0; gfx_n = 3'd4;         end // gfx_n = 4 is not important, but hopefully minimizes synthesis complexity
+      16'h00E0: begin gfx_cmd = 3'd0; gfx_n = 4'd4;         end // gfx_n = 4 is not important, but hopefully minimizes synthesis complexity
       // DXYN*    Show N-byte sprite from M(I) at coords (VX,VY), VF := collision. If N=0 and extended mode, show 16x16 sprite.
       16'hD???: begin gfx_cmd = 3'd1; gfx_n = opcode[0+:4]; end
       // 00CN*    Scroll display N lines down
       16'h00C?: begin gfx_cmd = 3'd2; gfx_n = opcode[0+:4]; end
       // 00FB*    Scroll display 4 pixels right
-      16'h00FB: begin gfx_cmd = 3'd3; gfx_n = 3'd4;         end
+      16'h00FB: begin gfx_cmd = 3'd3; gfx_n = 4'd4;         end
       // 00FC*    Scroll display 4 pixels left
-      16'h00FC: begin gfx_cmd = 3'd4; gfx_n = 3'd4;         end
+      16'h00FC: begin gfx_cmd = 3'd4; gfx_n = 4'd4;         end
       // scroll-up n (0x00DN) scroll the contents of the display up by 0-15 pixels.
       16'h00D?: begin gfx_cmd = 3'd5; gfx_n = opcode[0+:4]; end
-      default:  begin gfx_cmd = 4'd0; gfx_n = 3'd4;         end
+      default:  begin gfx_cmd = 3'd0; gfx_n = 4'd4;         end
     endcase
 
   // --- Memory Stuff ---
@@ -334,11 +336,11 @@ module CPU(
     bad_opcode <= 1'b0;
 
     // reset all variables not handled in modules
-    pc <= 12'h0200;
+    pc <= 11'h0200;
     i  <= 16'h0000;
 
     spec_add_16b <= 16'h0200;
-    spec_add_8b  <= 16'h0000;
+    spec_add_8b  <= 8'h0000;
 
     stack_pp <= 1'b0;
 
@@ -376,18 +378,18 @@ module CPU(
       SCOMP_START: begin
         casez (opcode)
           // 00EE => RET  S1B| pp  <= 1   laa <= top lab <= 2     |--------------------------------->S1E
-          16'h00EE: begin stack_pp <= 1; spec_add_16b <= stack_top; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'h00EE: begin stack_pp <= 1; spec_add_16b <= stack_top16; spec_add_8b <= 8'd2; state <= SSETPC; end
           // 0NNN => IGN  S1B|            laa <= PC  lab <= 2     |--------------------------------->S1E
           // IGNORED (call machine language instruction doesn't even make sense... this isn't an emulator!)
           // 16'h0xxx: NOT IMPLEMENTED because some SCHIP/XO-CHIP instructions use this!
           // 1NNN => JMP  S1B|            laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h1???: begin                spec_add_16b <= stack_top; spec_add_8b <= 8'd0; state <= SSETPC; end
+          16'h1???: begin                spec_add_16b <= stack_top16; spec_add_8b <= 8'd0; state <= SSETPC; end
           // 2NNN => CALL S1B| pp  <= 1   laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h2???: begin stack_pp <= 1; spec_add_16b <= nnn;       spec_add_8b <= 8'd0; state <= SSETPC; end
+          16'h2???: begin stack_pp <= 1; spec_add_16b <= {4'd0, nnn};       spec_add_8b <= 8'd0; state <= SSETPC; end
           // aNNN => LDI  S1B| i   <= NNN laa <= PC  lab <= 2     |--------------------------------->S1E
-          16'hA???: begin i <= nnn;      spec_add_16b <= pc16;        spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hA???: begin i <= {4'b0, nnn}; spec_add_16b <= pc16;        spec_add_8b <= 8'd2; state <= SSETPC; end
           // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
-          16'hB???: begin                spec_add_16b <= nnn;       spec_add_8b <= vx;   state <= SSETPC; end
+          16'hB???: begin                spec_add_16b <= {4'd0, nnn};       spec_add_8b <= vx;   state <= SSETPC; end
           // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
           16'hF?1E: begin                spec_add_16b <= i;         spec_add_8b <= vx;   state <= SCOMP_ESETI; end
 
@@ -428,7 +430,7 @@ module CPU(
           16'hF?3A:           begin audio_pitch  <= vx;   spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
 
           // plane n (0xFN01) select zero or more drawing planes by bitmask (0 <= n <= 3).
-          16'hF?01: begin gfx_plane <= opcode[8+:4];      spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hF?01: begin gfx_plane <= opcode[8+:2];      spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
           // 00FE*    Disable extended screen mode
           // 00FF*    Enable extended screen mode for full-screen graphics
           16'h00FE, 16'h00FF: begin hires <= opcode[0];   spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
@@ -505,7 +507,7 @@ module CPU(
         mem_addr <= spec_add_sum;
         // branch based on opcode
         if (opcode === 16'hF?33)
-          mem_write_data <= vx_as_bcd[lr_offset];
+          mem_write_data <= {4'b0, vx_as_bcd[lr_offset[1:0]]};
         else
           mem_write_data <= vx;
         // >>LOOP
