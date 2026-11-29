@@ -46,11 +46,11 @@ module ps2_keypad_tb;
     // ------------ Keyboard model helper functions ------------
     
     // send one frame
-    task send_frame(input [7:0] byte, input bad_parity);
+    task send_frame(input [7:0] data, input bad_parity);
         reg [10:0] f;
         integer i;
         begin
-            f = {1'b1, ~^b ^ bad_parity, byte, 1'b0} // stop, parity, data, start
+            f = {1'b1, ~^data ^ bad_parity, data, 1'b0}; // stop, parity, data, start
             for (i = 0; i < 11; i = i + 1) begin
                 ps2_data = f[i];
                 #(HALF_BIT / 2);
