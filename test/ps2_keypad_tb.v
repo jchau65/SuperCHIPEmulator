@@ -49,7 +49,7 @@ module ps2_keypad_tb;
     // had to rewrite this in old verilog style because verilog extension was screaming at me
     task send_frame;
         input [7:0] data;
-        input bad_parity;
+        input bad_parity; // put 1 if we want to simulate bad parity
         reg [10:0] f;
         integer i;
         begin
@@ -64,6 +64,31 @@ module ps2_keypad_tb;
             end
             ps2_data = 1'b1;
             #(HALF_BIT * 2); // inter-byte gap
+        end
+    endtask
+
+    // sends one frame with a given byte
+    task send_byte;
+        input [7:0] data;
+        begin
+            send_frame(data, 1'b0);
+        end
+    endtask
+
+    // simulates a key press (equivalent to send_byte, BUT easier to read if I add this)
+    task press;
+        input [7:0] code;
+        begin
+            send_byte(code);
+        end
+    endtask
+
+    // simulates a release
+    task release_key;
+        input [7:0] code;
+        begin
+            send_byte(8'hF0); // release code
+            send_byte(code);
         end
     endtask
 endmodule
