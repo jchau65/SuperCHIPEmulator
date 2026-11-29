@@ -191,6 +191,14 @@ module ps2_keypad_tb;
         expect_state(16'h8000, 4'hF, "3 release 1, V still held");
         release_key(code_for[4'hF]);
         expect_state(16'h0000, 4'hF, "3 release V");
+
+        // ------------ Test 4 - Unmapped key ------------
+        $display("");
+        $display("------------------ TEST 4 - UNMAPPED KEY ------------------");
+        press(8'h4D); // code for the key 'P'
+        expect_state(16'h0000, 4'hF, "4 unmapped press ignored");
+        release_key(8'h4D);
+        expect_state(16'h0000, 4'hF, "4 unmapped release ignored");
         
         // finish line
         $finish;
