@@ -116,5 +116,36 @@ module ps2_keypad #(
             8'h2A: map_key = 4'hF;  // V -> F
             default: map_hit = 1'b0; // nothing is hit
         endcase
-    end    
+    end 
+
+    reg release_pending;  // saw F0: next code is a release
+    reg extended_pending; // saw E0: next code is an extended key (ignored)
+
+    always @(posedge clk) begin
+        if (rst) begin
+            keeb <= 16'h0000;
+            keeb_last <= 4'h0;
+            release_pending <= 1'b0;
+            extended_pending <= 1'b0;
+        end else if (rx_valid) begin  // if the frame is valid
+            if (rx_byte == 8'hE0) begin  // sets extended_pending to 1 if next code is an extended key
+                extended_pending <= 1'b1;
+            end else if (rx_byte == 8'hF0) begin // knows that the next code is a release
+                release_pending <= 1'b1;
+            end else begin 
+                if (!extended_pending && map_hit) begin // runs when a key is hit and when extended key is not on
+                    if (release_pending) begin
+                        keeb[map_key] <= 1'b0; // maps to 0 when released (duh)
+                    end else begin
+                        keeb[map_key] <= 1'b1; // maps to 1 when released
+                        keeb_last <= map_key; // sets the keeb_last to the last key pressed
+                    end
+                end
+
+                // 'releases' both of the pending registers
+                release_pending <= 1'b0;
+                extended_pending <= 1'b0;
+            end
+        end
+    end
 endmodule 
