@@ -164,5 +164,8 @@ module ps2_keypad_tb;
         repeat (10) @(posedge clk);
         rst = 1'b1;
         expect_state(16'h0000, 4'h0, "1 after reset");
+
+        // finish line
+        $finish;
     end
 endmodule
