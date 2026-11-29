@@ -20,7 +20,7 @@
 
 module ps2_keypad_tb;
     reg clk = 1'b0;
-    reg rst = 1'b0;
+    reg rst = 1'b1;
     reg ps2_clk = 1'b1; // PS/2 lines idle high
     reg ps2_data = 1'b1;
     wire [15:0] keeb;
@@ -32,7 +32,7 @@ module ps2_keypad_tb;
         .ps2_clk(ps2_clk),
         .ps2_data(ps2_data),
         .keeb(keeb),
-        .keeb_last(keeb_last),
+        .keeb_last(keeb_last)
     );
 
     always #5 clk = ~clk; // 100 MHz, using the above timescale
@@ -60,7 +60,7 @@ module ps2_keypad_tb;
                 #(HALF_BIT /2);
             end
             ps2_data = 1'b1;
-            #(HALF_BIT / 2); // inter-byte gap
+            #(HALF_BIT * 2); // inter-byte gap
         end
     endtask
 endmodule
