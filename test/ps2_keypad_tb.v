@@ -19,7 +19,7 @@
 `timescale 1ns / 1ps
 
 module ps2_keypad_tb;
-    localparam PRINT_SUCCESSES = 1'b1; // 1 to print successes
+    localparam PRINT_SUCCESSES = 1'b0; // 1 to print successes
 
     reg clk = 1'b0;
     reg rst = 1'b1;
@@ -132,4 +132,25 @@ module ps2_keypad_tb;
             end
         end
     endtask
+
+    // ------------ Dictionary to check scan codes ------------
+    reg [7:0] code_for [0:15];
+    initial begin
+        code_for[4'h0] = 8'h22; // X -> 0
+        code_for[4'h1] = 8'h16; // 1 -> 1
+        code_for[4'h2] = 8'h1E; // 2 -> 2
+        code_for[4'h3] = 8'h26; // 3 -> 3
+        code_for[4'h4] = 8'h15; // Q -> 4
+        code_for[4'h5] = 8'h1D; // W -> 5
+        code_for[4'h6] = 8'h24; // E -> 6
+        code_for[4'h7] = 8'h1C; // A -> 7
+        code_for[4'h8] = 8'h1B; // S -> 8
+        code_for[4'h9] = 8'h23; // D -> 9
+        code_for[4'hA] = 8'h1A; // Z -> A
+        code_for[4'hB] = 8'h21; // C -> B
+        code_for[4'hC] = 8'h25; // 4 -> C
+        code_for[4'hD] = 8'h2D; // R -> D
+        code_for[4'hE] = 8'h2B; // F -> E
+        code_for[4'hF] = 8'h2A; // V -> F 
+    end
 endmodule
