@@ -1,14 +1,14 @@
 module BCD_ADDTHREE(
-  input [3:0] input,
-  output [3:0] output,
+  input [3:0] in,
+  output [3:0] out
 );
-  assign output = input > 4 ? input + 3 : input;
+  assign out = in > 4 ? in + 3 : in;
 endmodule
 
 // double-dabble BCD encoder 
 module BCD_ENCODER(
   input  [7:0]binary,
-  output [3:0]decimal[2:0],
+  output [3:0]decimal[2:0]
 );
   wire [3:0] c1,c2,c3,c4,c5,c6,c7;
   wire [3:0] d1,d2,d3,d4,d5,d6,d7;

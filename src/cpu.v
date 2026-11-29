@@ -12,7 +12,7 @@ module CPU(
   // peripheral I/O
   input [15:0] keeb,      // keyboard state, one-hot (but more than one can be hot) encoding
   input  [3:0] keeb_last, // last key pressed, number encoding
-  input  [7:0] rand,      // random number
+  input  [7:0] rand_src,  // random number
   output       tone,      // indicate to the audio subsystem that it should play a tone
   // memory
   output reg [15:0] mem_addr,
@@ -60,7 +60,7 @@ module CPU(
   // 1 after exiting. Forces the CPU to stop until reset.
   output reg halted,
   // Outputs a 1 if the CPU fetches a non-usable instruction. Forces the CPu to halt so the program counter and the opcode remain on the display, making debugging easier.
-  output reg bad_opcode; // ❗ even if this is partially implemented, it wont catch everything and some invalid inputs will cause UB
+  output reg bad_opcode // ❗ even if this is partially implemented, it wont catch everything and some invalid inputs will cause UB
 );
   // --- RAM addressing ---
   // 0000-01FF: allocated for the "emulator". we shall use this for storing useful things
@@ -119,8 +119,8 @@ module CPU(
   wire [15:0]spec_add_sum;
   CPU_LARGE_adder spec_add(
     .c_in(1'b0),
-    .large(spec_add_16b),
-    .small(spec_add_8b),
+    .in_large(spec_add_16b),
+    .in_small(spec_add_8b),
     .sum(spec_add_sum)
   );
 
@@ -151,7 +151,7 @@ module CPU(
       16'h6xxx: {alu_x, alu_y, alu_op} <= {vx,   kk, 4'h0}; // COPY   KK
       16'h7xxx: {alu_x, alu_y, alu_op} <= {vx,   kk, 4'h4}; // ADD VX+KK
       16'h8xxx: {alu_x, alu_y, alu_op} <= {vx,   vy, opcode[0+:4]}; // OP VX VY
-      16'hCxxx: {alu_x, alu_y, alu_op} <= {rand, kk, 4'h2}; // AND RAND&KK
+      16'hCxxx: {alu_x, alu_y, alu_op} <= {rand_src, kk, 4'h2}; // AND RAND&KK
       default:  {alu_x, alu_y, alu_op} <= 16'd0;
     endcase
   wire [7:0]alu_result;
@@ -174,7 +174,7 @@ module CPU(
   wire tmdelay_val;
   reg tmdelay_load;
   CPU_Timer tmdelay(
-    .input(vx),
+    .in(vx),
     .clock(tick_fsm),
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
@@ -184,7 +184,7 @@ module CPU(
   // sound timer
   reg tmsound_load;
   CPU_Timer tmsound(
-    .input(vx),
+    .in(vx),
     .clock(tick_fsm),
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
@@ -195,7 +195,7 @@ module CPU(
   // --- BCD ENCODER ---
   // as legally required
   wire [3:0]vx_as_bcd[2:0];
-  BCD_ENCODER bcd(.input(vx), .output(vx_as_bcd));
+  BCD_ENCODER bcd(.binary(vx), .decimal(vx_as_bcd));
 
   // --- STATE ---
   reg [5:0]state;
@@ -297,14 +297,14 @@ module CPU(
   localparam SCOMP_GFXWAIT = 6'b010100; // wait for gfx_busy to be zero
   localparam SCOMP_ALUWFLG = 6'b011100; // alu writeback flag
   // for large data transfer operations...
-  localparam SCOMP_LD_SWMEM= 6'h100100; // save/write memory
-  localparam SCOMP_LD_LFMEM= 6'h101100; // load/read memory
-  localparam SCOMP_LD_LWREG= 6'h110100; // load/write registers
-  localparam SCOMP_LD_SFLAG= 6'h111100; // save to flags
-  localparam SCOMP_LD_LAUD2= 6'h100101; // save to audio buffer
-  localparam SCOMP_LD_LDONE= 6'h101101; // clean up
+  localparam SCOMP_LD_SWMEM= 6'b100100; // save/write memory
+  localparam SCOMP_LD_LFMEM= 6'b101100; // load/read memory
+  localparam SCOMP_LD_LWREG= 6'b110100; // load/write registers
+  localparam SCOMP_LD_SFLAG= 6'b111100; // save to flags
+  localparam SCOMP_LD_LAUD2= 6'b100101; // save to audio buffer
+  localparam SCOMP_LD_LDONE= 6'b101101; // clean up
   // S1E
-  localparam SSETPC        = 6'h000011; // update PC value
+  localparam SSETPC        = 6'b000011; // update PC value
 
   // STAGE ONE - FETCH INSTRUCTION
   // - read 2 bytes @ PC from ram -> `opcode`
@@ -381,7 +381,7 @@ module CPU(
           // 2NNN => CALL S1B| pp  <= 1   laa <= NNN lab <= 0     |--------------------------------->S1E
           16'h2xxx: begin stack_pp <= 1; spec_add_16b <= nnn;       spec_add_8b <= 8'd0; state <= SSETPC; end
           // aNNN => LDI  S1B| i   <= NNN laa <= PC  lab <= 2     |--------------------------------->S1E
-          16'hAxxx: begin i <= nnn       spec_add_16b <= pc;        spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hAxxx: begin i <= nnn;      spec_add_16b <= pc;        spec_add_8b <= 8'd2; state <= SSETPC; end
           // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
           16'hBxxx: begin                spec_add_16b <= nnn;       spec_add_8b <= vx;   state <= SSETPC; end
           // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
@@ -466,7 +466,7 @@ module CPU(
           16'h00FD: begin halted <= 1'b1; end
           
           // report errors / invalid instructions
-          default : begin halted <= 1'b1; bad_opcode <= 1'b1; end;
+          default : begin halted <= 1'b1; bad_opcode <= 1'b1; end
         endcase
       end
       SCOMP_ESETI: begin

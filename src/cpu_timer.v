@@ -1,6 +1,6 @@
 module CPU_Timer(
   // value to load in
-  input [7:0]input,
+  input [7:0]in,
   // on rising edge, if `load` is set, load the counter.
   input clock,
   // hold high through clock to reset the timer
@@ -15,7 +15,7 @@ module CPU_Timer(
   output active
 );
   wire [7:0]inp_next;
-  assign inp_next = load ? input : timer;
+  assign inp_next = load ? in : timer;
 
   wire [7:0]timer_next;
   CPU_SLOW_adder decrementer(

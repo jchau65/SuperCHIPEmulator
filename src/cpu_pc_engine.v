@@ -6,7 +6,7 @@ module CPU_PC_ENGINE(
   // new value to put on top of the stack
   input  [11:0] new_val, 
   // current value on top of the stack
-  output [11:0] top_val, 
+  output [11:0] top_val 
 );
   // - the stack: 192-bit stack, or 16 calls. 12 is required for CHIP-8 but "modern emulators may wish to allow for more" (great)
   reg [11:0]stack[15:0];

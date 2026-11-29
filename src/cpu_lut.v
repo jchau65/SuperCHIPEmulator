@@ -3,7 +3,7 @@
 module CPU_CHAR_ADDR_LUT(
   input   [7:0]hex_char,
   input        hires,
-  output [15:0]address,
+  output [15:0]address
 );
   wire [15:0]map_5b[15:0];
   assign map_5b = { 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000, 16'h0000 };
