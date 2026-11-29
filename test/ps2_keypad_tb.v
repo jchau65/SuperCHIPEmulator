@@ -19,7 +19,7 @@
 `timescale 1ns / 1ps
 
 module ps2_keypad_tb;
-    localparam PRINT_SUCCESSES = 1'b0; // 1 to print successes
+    localparam PRINT_SUCCESSES = 1'b1; // 1 to print successes
 
     reg clk = 1'b0;
     reg rst = 1'b1;
@@ -86,7 +86,7 @@ module ps2_keypad_tb;
     endtask
 
     // simulates a release
-    task release_key;
+    task release_key; // release was taken as a keyword >:( 
         input [7:0] code;
         begin
             send_byte(8'hF0); // release code
@@ -161,10 +161,25 @@ module ps2_keypad_tb;
         $dumpvars(0, ps2_keypad_tb);
 
         // ------------ Test 1 - Reset ------------
+        $display("");
+        $display("------------------ TEST 1 - RESET ------------------");
         repeat (10) @(posedge clk);
         rst = 1'b1;
         expect_state(16'h0000, 4'h0, "1 after reset");
+        
+        #10;
+        rst = 1'b0;
 
+
+        // ------------ Test 2 - 16 Keys
+        $display("");
+        $display("------------------ TEST 2 - KEY PRESSES/RELEASES ------------------");
+        for (k = 0; k < 16; k = k + 1) begin
+            press(code_for[k]);
+            expect_state(16'h0001 << k, k[3:0], "2 press key");
+            release_key(code_for[k]);
+            expect_state(16'h0000, k[3:0], "2 release key");
+        end
         // finish line
         $finish;
     end
