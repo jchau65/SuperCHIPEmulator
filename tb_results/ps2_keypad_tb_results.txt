@@ -36,4 +36,9 @@ ok   [2 press key] keeb=4000 (exp 4000)  keeb_last=e (exp e)
 ok   [2 release key] keeb=0000 (exp 0000)  keeb_last=e (exp e)
 ok   [2 press key] keeb=8000 (exp 8000)  keeb_last=f (exp f)
 ok   [2 release key] keeb=0000 (exp 0000)  keeb_last=f (exp f)
-test/ps2_keypad_tb.v:184: $finish called at 46113105000 (1ps)
+
+------------------ TEST 3 - 2 KEY PRESSES AT ONCE --> RELEASE ONE ------------------
+ok   [3 hold 1 + V] keeb=8002 (exp 8002)  keeb_last=f (exp f)
+ok   [3 release 1, V still held] keeb=8000 (exp 8000)  keeb_last=f (exp f)
+ok   [3 release V] keeb=0000 (exp 0000)  keeb_last=f (exp f)
+test/ps2_keypad_tb.v:196: $finish called at 51876105000 (1ps)

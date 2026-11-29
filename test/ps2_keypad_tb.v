@@ -171,7 +171,7 @@ module ps2_keypad_tb;
         rst = 1'b0;
 
 
-        // ------------ Test 2 - 16 Keys
+        // ------------ Test 2 - 16 Keys ------------
         $display("");
         $display("------------------ TEST 2 - KEY PRESSES/RELEASES ------------------");
         for (k = 0; k < 16; k = k + 1) begin
@@ -180,6 +180,18 @@ module ps2_keypad_tb;
             release_key(code_for[k]);
             expect_state(16'h0000, k[3:0], "2 release key");
         end
+
+        // ------------ Test 3 - 2 keys held at once, release one ------------
+        $display("");
+        $display("------------------ TEST 3 - 2 KEY PRESSES AT ONCE --> RELEASE ONE ------------------");
+        press(code_for[4'h1]); // 1 -> key 1
+        press(code_for[4'hF]); // V -> key F
+        expect_state(16'h8002, 4'hF, "3 hold 1 + V");
+        release_key(code_for[4'h1]);
+        expect_state(16'h8000, 4'hF, "3 release 1, V still held");
+        release_key(code_for[4'hF]);
+        expect_state(16'h0000, 4'hF, "3 release V");
+        
         // finish line
         $finish;
     end
