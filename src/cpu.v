@@ -6,11 +6,14 @@ module CPU(
   input        tick_fsm,      // the FSM advances by one step on rising edge
   input        tick_en_instr, // gate for CPU clock. enabled when the current tick should progress the CPU one cycle
   input        tick_en_60hz , // gate for the timers. enabled 60 times per second to decrement them
+  // resets
+  input        reset,     // CPU reset, hold through `tick_fsm` to reset everything EXCEPT the RPL flags
+  input        sys_reset, // the global reset signal, resets everything INCLUDING the RPL flags
   // peripheral I/O
   input [15:0] keeb,      // keyboard state, one-hot (but more than one can be hot) encoding
   input  [3:0] keeb_last, // last key pressed, number encoding
   input  [7:0] rand,      // random number
-  output reg   tone,      // indicate to the audio subsystem that it should play a tone
+  output       tone,      // indicate to the audio subsystem that it should play a tone
   // memory
   output reg [15:0] mem_addr,
   input       [7:0] mem_read_data,
@@ -80,7 +83,7 @@ module CPU(
   // save vx - vy (0x5XY2) save an inclusive range of registers to memory starting at i. (ORDER CAN BE DECENDING OR ASCENDING!)
   // saveflags vx (0xFN75) save v0-vn to flag registers. (generalizing SCHIP).
   wire vx_is_vn;
-  assign vx_is_vn = opcode === 16'hFx55 | opcode === 16'h5xx2 | opcode === 16'hFx75;
+  assign vx_is_vn = (opcode === 16'hFx55) || (opcode === 16'h5xx2) || (opcode === 16'hFx75);
   // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
   wire vx_is_v0;
   assign vx_is_v0 = opcode === 16'hBxxx;
@@ -88,6 +91,7 @@ module CPU(
     .rd_x(vx_is_v0 ? 4'h0 : (vx_is_vn ? lr_offset: opcode[8+:4])), .vx(vx),
     .rd_y(opcode[4+:4]), .vy(vy),
     .clock(tick_fsm),
+    .reset(reset || sys_reset),
     .write(reg_write), .write_addr(reg_waddr), .write_data(reg_wdata),
   );
 
@@ -100,6 +104,7 @@ module CPU(
     .rd_x(lr_offset), .vx(rfl_x),
     .rd_y(8'b0),
     .clock(tick_fsm),
+    .reset(sys_reset),
     .write(rfl_write), .write_addr(rfl_waddr), .write_data(rfl_wdata),
   );
 
@@ -124,6 +129,7 @@ module CPU(
   wire [11:0] stack_top;
   CPU_STACK_ENGINE stack(
     .do_pp(stack_pp),
+    .reset(reset || sys_reset),
     .direction(~&(opcode[12+:4] ^ 4'h2)), // check for PUSH instruction
     .new_val(pc),
     .top_val(stack_top)
@@ -170,15 +176,17 @@ module CPU(
   CPU_Timer tmdelay(
     .input(vx),
     .clock(tick_fsm),
+    .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
     .load(tmdelay_load), // <-- only diff in input between the two timers
-    .value(tmdelay_val)
+    .timer(tmdelay_val)
   );
   // sound timer
   reg tmsound_load;
   CPU_Timer tmsound(
     .input(vx),
     .clock(tick_fsm),
+    .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
     .load(tmsound_load), // <-- only diff in input between the two timers
     .active(tone)
@@ -250,7 +258,7 @@ module CPU(
   // --- Memory Stuff ---
   // read direction: 1 = forward, 0 = reverse
   wire lw_read_direction;
-  assign lw_read_direction = (opcode === 16'h5xx2 | opcode === 16'h5xx3) ? opcode[8+:4] >= opcode[4+:4] : 1;
+  assign lw_read_direction = ((opcode === 16'h5xx2) || (opcode === 16'h5xx3)) ? opcode[8+:4] >= opcode[4+:4] : 1;
   // large write end offset - writing to the target at addr+:(lw_end_offset+1)
   reg [3:0]lw_end_offset;
   always @(*)
@@ -276,7 +284,9 @@ module CPU(
   assign lr_offset = lw_read_direction ? lw_offset : 4'd15 - lw_offset;
 
   // --- States ---
-  localparam SPRESET       = 6'b000000; // reset? or something?
+  // localparam SPRESET       = 6'b000000; // reset? or something? << NOT USED
+  // ^^ not using state zero will mean the CPU will halt on power-on, and require a reset to properly "start"
+  //    this is.. good?
   // -- GATED ON tick_en_instr --
   localparam SREADHI       = 6'b000001; // read opcode high byte
   // S1B
@@ -300,11 +310,45 @@ module CPU(
   // - read 2 bytes @ PC from ram -> `opcode`
   // bytes in ram are ->>> HILO so we read HI of opcode and then LO
 
-  always @(posedge tick_fsm) if (~halted) begin
+  integer aud_rst_i;
+  always @(posedge tick_fsm) if (reset || sys_reset) begin
+    // reset outputs!
+    mem_addr       <= 16'h0200;
+    mem_write_data <=  8'h00;
+    mem_write_en   <=  1'b0;
+
+    gfx_start <= 1'b0;
+    gfx_plane <= 2'b01; // select only plane 1, chip-8 default
+    hires     <= 1'b0;
+
+    audio_pitch <= 8'h40; // 4000Hz
+    for (aud_rst_i = 0; aud_rst_i < 16; aud_rst_i = aud_rst_i + 1) // :ct:
+      audio_pattern[i] <= 8'h00; // as specified
+
+    halted     <= 1'b0;
+    bad_opcode <= 1'b0;
+
+    // reset all variables not handled in modules
+    pc <= 12'h0200;
+    i  <= 16'h0000;
+
+    spec_add_16b <= 16'h0200;
+    spec_add_8b  <= 16'h0000;
+
+    stack_pp <= 1'b0;
+
+    tmdelay_load <= 1'b0;
+    tmsound_load <= 1'b0;
+
+    state  <= SREADHI;
+    opcode <= 16'h0000;
+    fetch_large_argument <= 1'b0;
+
+    lw_end_offset <= 4'h0;
+    lw_offset     <= 4'h0;
+  end else if (~halted) begin
+    // normal execution
     casez (state)
-      SPRESET: begin
-        // TODO
-      end
       SREADHI: if (tick_en_instr) begin
         opcode[8+:8] <= mem_read_data;
         mem_addr <= {4'd0, pc, 1'b1}; // read the second (lower) byte
@@ -527,7 +571,7 @@ module CPU(
         // next state
         state <= SREADHI;
       end
-      default;
+      default halted <= 1'b1; // invalid state, halt
     endcase
   end
 endmodule

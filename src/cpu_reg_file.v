@@ -5,6 +5,8 @@ module CPU_REG_FILE(
   output [7:0] vx, vy,
   // clock on which writes occur
   input        clock,
+  // reset when held through clock
+  input        reset,
   // hold up through clock to write `write_data` to `write_addr`
   input        write,
   // addr to write to
@@ -20,7 +22,10 @@ module CPU_REG_FILE(
   assign vy = register[rd_y];
 
   // write
-  // TODO: clean up
-  always @(posedge clock) if (write)
+  integer i;
+  always @(posedge clock) if (reset)
+    for (i = 0; i < 16; i = i + 1) // :ct:
+      register[i] <= 8'h00;
+  else if (write)
     register[write_addr] <= write_data;
 endmodule

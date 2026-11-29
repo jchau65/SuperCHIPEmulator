@@ -1,19 +1,19 @@
 module CPU_Timer(
   // value to load in
-  wire [7:0]input,
+  input [7:0]input,
   // on rising edge, if `load` is set, load the counter.
-  wire clock,
+  input clock,
+  // hold high through clock to reset the timer
+  input reset,
   // hold high through clock to decrement the timer
-  wire decrement,
+  input decrement,
   // hold high through clock to load the timer with `input`
-  wire load,
+  input load,
   // current value
-  wire [7:0]value,
+  output reg [7:0]timer,
   // equiv. to value > 1
-  wire active
+  output active
 );
-  reg [7:0]timer;
-
   wire [7:0]inp_next;
   assign inp_next = load ? input : timer;
 
@@ -25,10 +25,10 @@ module CPU_Timer(
     .sum(timer_next)
   );
 
-  always @(posedge clock) begin
+  always @(posedge clock) if (reset)
+    timer <= 8'h00;
+  else
     timer <= timer_next;
-  end
 
-  assign value = timer;
   assign active = timer > 8'h1; // Tone will only respond to values greater than x1
 endmodule

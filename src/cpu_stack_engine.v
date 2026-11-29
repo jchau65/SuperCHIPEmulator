@@ -1,6 +1,8 @@
 module CPU_STACK_ENGINE(
   // on rising edge, either push or pop the stack
   input         do_pp, 
+  // *on rising edge* clears the stack, and prevents writes until reset goes low
+  input         reset,
   // 1 = push, 0 = pop
   input         direction,
   // new value to put on top of the stack
@@ -16,7 +18,12 @@ module CPU_STACK_ENGINE(
   assign sp_next = direction ? stack + 1 : stack - 1;
   assign top_val = stack[sp];
 
-  always @(posedge do_pp) begin
+  integer i;
+  always @(posedge do_pp or posedge reset) if (reset) begin
+    sp <= 4'h0;
+    for (i = 0; i < 16; i = i + 1) // :ct:
+      stack[i] <= 12'h000;
+  end else begin
     sp <= sp_next;
     // for push this works as intended, for pop, it performs a write that never will be seen!
     // no branching or gating is needed
