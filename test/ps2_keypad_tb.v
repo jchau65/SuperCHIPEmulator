@@ -154,6 +154,75 @@ module ps2_keypad_tb;
         code_for[4'hF] = 8'h2A; // V -> F 
     end
 
+    // ------------ Unmapped scan codes (set 2) for test 4 ------------
+    localparam N_UNMAPPED = 56;
+    reg [7:0] unmapped [0:N_UNMAPPED-1];
+    initial begin
+        // number row, neighbours of the mapped 1-4
+        unmapped[0]  = 8'h0E; // `
+        unmapped[1]  = 8'h2E; // 5
+        unmapped[2]  = 8'h36; // 6
+        unmapped[3]  = 8'h3D; // 7
+        unmapped[4]  = 8'h3E; // 8
+        unmapped[5]  = 8'h46; // 9
+        unmapped[6]  = 8'h45; // 0  (NOT key 0 -- that's X)
+        unmapped[7]  = 8'h4E; // -
+        unmapped[8]  = 8'h55; // =
+        unmapped[9]  = 8'h66; // Backspace
+        // letters right of the mapped block
+        unmapped[10] = 8'h2C; // T
+        unmapped[11] = 8'h34; // G
+        unmapped[12] = 8'h32; // B
+        unmapped[13] = 8'h35; // Y
+        unmapped[14] = 8'h33; // H
+        unmapped[15] = 8'h31; // N
+        unmapped[16] = 8'h4D; // P
+        unmapped[17] = 8'h3A; // M
+        // keys left of / around the block
+        unmapped[18] = 8'h0D; // Tab
+        unmapped[19] = 8'h58; // Caps Lock
+        unmapped[20] = 8'h12; // Left Shift
+        unmapped[21] = 8'h14; // Left Ctrl
+        unmapped[22] = 8'h11; // Left Alt
+        unmapped[23] = 8'h29; // Space
+        unmapped[24] = 8'h5A; // Enter
+        unmapped[25] = 8'h76; // Esc
+        unmapped[26] = 8'h59; // Right Shift
+        // punctuation
+        unmapped[27] = 8'h54; // [
+        unmapped[28] = 8'h5B; // ]
+        unmapped[29] = 8'h4C; // ;
+        unmapped[30] = 8'h52; // '
+        unmapped[31] = 8'h41; // ,
+        unmapped[32] = 8'h49; // .
+        unmapped[33] = 8'h4A; // /
+        // function keys (F7 = 83 is the only code above 7F)
+        unmapped[34] = 8'h05; // F1
+        unmapped[35] = 8'h06; // F2
+        unmapped[36] = 8'h04; // F3
+        unmapped[37] = 8'h0C; // F4
+        unmapped[38] = 8'h83; // F7
+        unmapped[39] = 8'h07; // F12
+        // numpad (no E0 prefix -- 75 here is keypad 8, not up-arrow)
+        unmapped[40] = 8'h70; // KP 0
+        unmapped[41] = 8'h69; // KP 1
+        unmapped[42] = 8'h72; // KP 2
+        unmapped[43] = 8'h7A; // KP 3
+        unmapped[44] = 8'h6B; // KP 4
+        unmapped[45] = 8'h73; // KP 5
+        unmapped[46] = 8'h75; // KP 8
+        unmapped[47] = 8'h77; // Num Lock
+        unmapped[48] = 8'h7C; // KP *
+        unmapped[49] = 8'h79; // KP +
+        // non-key bytes a keyboard can send
+        unmapped[50] = 8'hAA; // self-test passed (sent on plug-in)
+        unmapped[51] = 8'hFA; // ACK
+        unmapped[52] = 8'hEE; // echo
+        unmapped[53] = 8'hFE; // resend request
+        unmapped[54] = 8'h00; // key detection error / overrun
+        unmapped[55] = 8'hFF; // key detection error / overrun
+    end
+
     // ------------ Test sequence ------------
     integer k;
     initial begin
