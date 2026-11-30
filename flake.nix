@@ -11,7 +11,7 @@
     {
       devShells.${system}.default = pkgs.mkShell {
         nativeBuildInputs = with pkgs; [
-          verilator make
+          verilator gnumake python3
         ];
       };
     };
