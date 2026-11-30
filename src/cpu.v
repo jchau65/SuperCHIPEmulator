@@ -109,11 +109,8 @@ module CPU(
   // --- ALU ---
   // 6XKK => LOAD X<=KK
   // 7XKK => ADD X<=X+KK
-  //            |S1B  alu <= vxKK aluo <= op || <cfg reg> | rclk <= 1 laa <= PC lab <= 2 |S1E
   // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
-  //            |S1B  alu <= vxvy aluo <= op || <cfg reg> | rclk <= 1 laa <= PC lab <= 2 |S1E
   // cXKK => RNG Vx<=RAND&KK
-  //            |S1B  alu <= RRKK aluo <= &  || <cfg reg> | rclk <= 1 laa <= PC lab <= 2 |S1E
   reg [7:0]alu_x;
   reg [7:0]alu_y;
   reg [3:0]alu_op;
@@ -383,20 +380,20 @@ module CPU(
       end
       SCOMP_START: begin
         casez (opcode)
-          // 00EE => RET  S1B| pp  <= 1   laa <= top lab <= 2     |--------------------------------->S1E
-          16'h00EE: begin stack_pp <= 1;       jump_instr(stack_top); end
-          // 0NNN => IGN  S1B|            laa <= PC  lab <= 2     |--------------------------------->S1E
+          // 00EE => RET
+          16'h00EE: begin stack_pp <= 1'b1; jump_instr(stack_top); end
+          // 0NNN => IGN
           // IGNORED (call machine language instruction doesn't even make sense... this isn't an emulator!)
           // 16'h0xxx: NOT IMPLEMENTED because some SCHIP/XO-CHIP instructions use this!
-          // 1NNN => JMP  S1B|            laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h1???: begin                      jump_instr(nnn[11:1]); end
-          // 2NNN => CALL S1B| pp  <= 1   laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h2???: begin stack_pp <= 1;       jump_instr(nnn[11:1]); end
-          // aNNN => LDI  S1B| i   <= NNN laa <= PC  lab <= 2     |--------------------------------->S1E
-          16'hA???: begin i <= {4'b0, nnn};    next_instr(); end
-          // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
-          16'hB???: begin                      jump_instr({nnn + {4'd0, regs[0]}}[11:1]); end
-          // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
+          // 1NNN => JMP
+          16'h1???: begin                   jump_instr(nnn[11:1]); end
+          // 2NNN => CALL
+          16'h2???: begin stack_pp <= 1'b1; jump_instr(nnn[11:1]); end
+          // aNNN => LDI
+          16'hA???: begin i <= {4'b0, nnn}; next_instr(); end
+          // bNNN => JMPO
+          16'hB???: begin jump_instr({nnn + {4'd0, regs[0]}}[11:1]); end
+          // Fx1E => ADI
           16'hF?1E: begin i <= i + {8'd0, regs[x]}; next_instr(); end
 
           // i := long NNNN (0xF000, 0xNNNN) load i with a 16-bit address.
@@ -406,14 +403,12 @@ module CPU(
           // 9XY0 => SKIPNE
           // Ex9E - SKP Vx
           // ExA1 - SKNP Vx
-          //              S1B| laa <= PC  lab <= comp?4:2  |S1E
           16'h3???, 16'h4???, 16'h5??0, 16'h9???, 16'hE?9E, 16'hE?A1:
             if (comparator)
               skip_instr();
             else
               next_instr();
           // Fx0A - WAITK Vx
-          //              S1B| laa <= PC  lab <= keyp?2:0  |S1E
           16'hF?0A:
             if (keypress)
               next_instr();
@@ -422,19 +417,14 @@ module CPU(
 
           // 6XKK => LOAD X<=KK
           // 7XKK => ADD X<=X+KK
-          //            |S1B  alu <= vxKK aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
-          //            |S1B  alu <= vxvy aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           // cXKK => RNG Vx<=RAND&KK
-          //            |S1B  alu <= RRKK aluo <= &  || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           16'h6???, 16'h7???, 16'h8???, 16'hC???: begin regs[x] <= alu_result; state <= SCOMP_ALUWFLG; end
           // Fx07 - LD Vx, DT
-          //            |S1B  <cfg reg>
           16'hF?07: begin regs[x] <= tmdelay_val; next_instr(); end
 
           // Fx15 - LD DT, Vx
           // Fx18 - LD ST, Vx
-          //            S1B| tmin<=Vx tmload<=1 laa<=PC lab<=2       |-------------------->tmload <= 0 S1E|
           16'hF?15, 16'hF?18: begin tmdelay_load <= 1'b1; next_instr(); end
           // pitch := vx (0xFX3A) set the audio pattern playback rate to 4000*2^((vx-64)/48)Hz.
           16'hF?3A: begin audio_pitch  <= regs[x]; next_instr(); end
@@ -458,11 +448,6 @@ module CPU(
           // FX30*    Point I to **10-byte** font sprite for digit VX (0..9)
           16'hF?29, 16'hF?30: begin i <= char_addr; next_instr(); end
 
-          // --- init
-          // laa <= i
-          // lw_offset, lab <= 0
-          // state <= case () ...
-          // ---
           // Fx33 - LD B, Vx   Store BCD representation of Vx in memory locations I, I+1, and I+2.
           16'hF?33          : begin lw_offset <= 4'd0; state <= SCOMP_LD_SWMEM; end
           // Fx55 - LD [I], Vx   Store registers V0 through Vx in   memory starting at location I.
