@@ -1,6 +1,9 @@
 // CPU FSM for the CHIP-8
 // http://devernay.free.fr/hacks/chip8/C8TECH10.HTM#0nnn
 // https://github.com/mattmikolay/chip-8/wiki/CHIP%E2%80%908-Instruction-Set
+
+`timescale 1ns/1ps
+
 module CPU(
   // clocks and timing
   input        tick_fsm,      // the FSM advances by one step on rising edge
@@ -103,7 +106,7 @@ module CPU(
   reg [3:0]rfl_waddr;
   reg [7:0]rfl_wdata;
   CPU_REG_FILE flag_registers(
-    .rd_x(lr_offset), .vx(rfl_x),
+    .rd_x(lr_offset), .vx(rfl_x), .vy(),
     .rd_y(4'b0),
     .clock(tick_fsm),
     .reset(sys_reset),
@@ -119,21 +122,9 @@ module CPU(
   wire [15:0] pc16;
   assign pc16 = {4'b0, pc, 1'b0};
 
-  reg  [15:0]spec_add_16b;
-  reg  [7:0]  spec_add_8b;
-  wire [15:0]spec_add_sum;
-  CPU_LARGE_adder spec_add(
-    .c_in(1'b0),
-    .in_large(spec_add_16b),
-    .in_small(spec_add_8b),
-    .sum(spec_add_sum)
-  );
-
   // --- THE STACK ---
   reg         stack_pp;
   wire [11:1] stack_top;
-  wire [15:0] stack_top16;
-  assign stack_top16 = {4'd0, stack_top, 1'b0};
   CPU_STACK_ENGINE stack_engine(
     .do_pp(stack_pp),
     .clock(tick_fsm),
@@ -187,7 +178,7 @@ module CPU(
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
     .load(tmdelay_load), // <-- only diff in input between the two timers
-    .timer(tmdelay_val)
+    .timer(tmdelay_val), .active()
   );
   // sound timer
   reg tmsound_load;
@@ -197,7 +188,7 @@ module CPU(
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
     .load(tmsound_load), // <-- only diff in input between the two timers
-    .active(tone)
+    .timer(), .active(tone)
   );
 
   // --- BCD ENCODER ---
@@ -290,6 +281,14 @@ module CPU(
   reg [3:0]lw_offset;
   wire [3:0]lr_offset;
   assign lr_offset = lw_read_direction ? lw_offset : 4'd15 - lw_offset;
+  wire [15:0] mem_offset;
+  assign mem_offset = i + {12'd0, lw_offset};
+
+  task ld_loop;
+    lw_offset <= lw_offset + 4'd1;
+    if (lw_offset >= lw_end_offset)
+      state <= SCOMP_LD_LDONE;
+  endtask
 
   // --- States ---
   // localparam SPRESET       = 6'b000000; // reset? or something? << NOT USED
@@ -301,7 +300,7 @@ module CPU(
   localparam SREADLO       = 6'b000010; // read opcode low byte
   // scomp* compute states
   localparam SCOMP_START   = 6'b000100;
-  localparam SCOMP_ESETI   = 6'b001100; // for I <= NNN + Vx we need to use spec_adder twice, which takes an extra cycle
+  // localparam SCOMP_ESETI   = 6'b001100; // for I <= NNN + Vx we need to use spec_adder twice, which takes an extra cycle
   localparam SCOMP_GFXWAIT = 6'b010100; // wait for gfx_busy to be zero
   localparam SCOMP_ALUWFLG = 6'b011100; // alu writeback flag
   // for large data transfer operations...
@@ -312,11 +311,39 @@ module CPU(
   localparam SCOMP_LD_LAUD2= 6'b100101; // save to audio buffer
   localparam SCOMP_LD_LDONE= 6'b101101; // clean up
   // S1E
-  localparam SSETPC        = 6'b000011; // update PC value
+  // localparam SSETPC        = 6'b000011; // update PC value
 
   // STAGE ONE - FETCH INSTRUCTION
   // - read 2 bytes @ PC from ram -> `opcode`
   // bytes in ram are ->>> HILO so we read HI of opcode and then LO
+
+  // what PC will be set to at end_instr;
+  reg [11:1] pc_next;
+
+  task jump_instr(input [11:0] addr);
+    pc_next = addr[11:1]; // PC is missing LSB
+    end_instr();
+  endtask;
+
+  task next_instr;
+    pc_next = pc + 11'd1; // PC is missing LSB, so PC+1 is equiv to PC+2
+    end_instr();
+  endtask;
+
+  task end_instr;
+    tmdelay_load <= 1'b0; // stop loading timers
+    tmsound_load <= 1'b0;
+    stack_pp  <= 1'b0; // end stack operation
+    reg_write <= 1'b0; // end reg write
+    gfx_start <= 1'b0; // end gfx op
+    // update PC
+    pc <= pc_next;
+    // put PC on the bus
+    mem_addr <= {4'd0, pc_next, 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
+    mem_write_en <= 1'b0; // read!
+    // next state
+    state <= SREADHI;
+  endtask
 
   integer aud_rst_i;
   always @(posedge tick_fsm) if (reset || sys_reset) begin
@@ -331,7 +358,7 @@ module CPU(
 
     audio_pitch <= 8'h40; // 4000Hz
     for (aud_rst_i = 0; aud_rst_i < 16; aud_rst_i = aud_rst_i + 1) // :ct:
-      audio_pattern[i] <= 8'h00; // as specified
+      audio_pattern[aud_rst_i] <= 8'h00; // as specified
 
     halted     <= 1'b0;
     bad_opcode <= 1'b0;
@@ -339,9 +366,6 @@ module CPU(
     // reset all variables not handled in modules
     pc <= 11'h0200;
     i  <= 16'h0000;
-
-    spec_add_16b <= 16'h0200;
-    spec_add_8b  <= 8'h0000;
 
     stack_pp <= 1'b0;
 
@@ -368,9 +392,7 @@ module CPU(
         if (fetch_large_argument) begin
           // phase II of 0xF000 `LDI long`
           i <= {opcode[8+:8], mem_read_data};
-          spec_add_16b <= pc16;
-          spec_add_8b <= 8'd2;
-          state <= SSETPC;
+          next_instr();
         end else begin
           // normal begin instruction
           state <= SCOMP_START;
@@ -379,24 +401,23 @@ module CPU(
       SCOMP_START: begin
         casez (opcode)
           // 00EE => RET  S1B| pp  <= 1   laa <= top lab <= 2     |--------------------------------->S1E
-          16'h00EE: begin stack_pp <= 1; spec_add_16b <= stack_top16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'h00EE: begin stack_pp <= 1;       jump_instr({stack_top, 1'b0}); end
           // 0NNN => IGN  S1B|            laa <= PC  lab <= 2     |--------------------------------->S1E
           // IGNORED (call machine language instruction doesn't even make sense... this isn't an emulator!)
           // 16'h0xxx: NOT IMPLEMENTED because some SCHIP/XO-CHIP instructions use this!
           // 1NNN => JMP  S1B|            laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h1???: begin                spec_add_16b <= stack_top16; spec_add_8b <= 8'd0; state <= SSETPC; end
+          16'h1???: begin                      jump_instr(nnn[11:0]); end
           // 2NNN => CALL S1B| pp  <= 1   laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h2???: begin stack_pp <= 1; spec_add_16b <= {4'd0, nnn};       spec_add_8b <= 8'd0; state <= SSETPC; end
+          16'h2???: begin stack_pp <= 1;       jump_instr(nnn[11:0]); end
           // aNNN => LDI  S1B| i   <= NNN laa <= PC  lab <= 2     |--------------------------------->S1E
-          16'hA???: begin i <= {4'b0, nnn}; spec_add_16b <= pc16;        spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hA???: begin i <= {4'b0, nnn};    next_instr(); end
           // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
-          16'hB???: begin                spec_add_16b <= {4'd0, nnn};       spec_add_8b <= vx;   state <= SSETPC; end
+          16'hB???: begin                      jump_instr(nnn + {4'd0, vx}); end
           // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
-          16'hF?1E: begin                spec_add_16b <= i;         spec_add_8b <= vx;   state <= SCOMP_ESETI; end
+          16'hF?1E: begin i <= i + {8'd0, vx}; next_instr(); end
 
           // i := long NNNN (0xF000, 0xNNNN) load i with a 16-bit address.
-          16'hF000: begin
-           fetch_large_argument <= 1'b1; spec_add_16b <= pc16;        spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hF000: begin fetch_large_argument <= 1'b1; next_instr(); end // there is logic in SREADLO to finish this operation
 
           // 3XKK => SKIPEQ, 4KKK => SKIPNE, 5XY0 SKIPEQ
           // 9XY0 => SKIPNE
@@ -404,37 +425,37 @@ module CPU(
           // ExA1 - SKNP Vx
           //              S1B| laa <= PC  lab <= comp?4:2  |S1E
           16'h3???, 16'h4???, 16'h5??0, 16'h9???, 16'hE?9E, 16'hE?A1: begin
-                          spec_add_16b <= pc16; spec_add_8b <= comparator ? 8'd4 : 8'd2; state <= SSETPC; end
+                          pc_next = pc + (comparator ? 11'd2 : 11'd1); next_instr(); end // remember, PC is missing LSB
           // Fx0A - WAITK Vx
           //              S1B| laa <= PC  lab <= keyp?2:0  |S1E
-          16'hF?0A: begin spec_add_16b <= pc16; spec_add_8b <=   keypress ? 8'd2 : 8'd0; state <= SSETPC; end
+          16'hF?0A: begin pc_next = pc +   (keypress ? 11'd1 : 11'd0); next_instr(); end
 
           // 6XKK => LOAD X<=KK
           // 7XKK => ADD X<=X+KK
-          //            |S1B  alu <= vxKK aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf | rclk <= 1 laa <= PC lab <= 2 |S1E
+          //            |S1B  alu <= vxKK aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
-          //            |S1B  alu <= vxvy aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf | rclk <= 1 laa <= PC lab <= 2 |S1E
+          //            |S1B  alu <= vxvy aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           // cXKK => RNG Vx<=RAND&KK
-          //            |S1B  alu <= RRKK aluo <= &  || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf | rclk <= 1 laa <= PC lab <= 2 |S1E
+          //            |S1B  alu <= RRKK aluo <= &  || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           16'h6???, 16'h7???, 16'h8???, 16'hC???: begin
             reg_write <= 1'b1; reg_waddr <= opcode[8+:4]; reg_wdata <= alu_result; state <= SCOMP_ALUWFLG; end
           // Fx07 - LD Vx, DT
-          //            |S1B  <cfg reg>                                                                             | rclk <= 1 laa <= PC lab <= 2 |S1E
+          //            |S1B  <cfg reg>
           16'hF?07: begin
-            reg_write <= 1'b1; reg_waddr <= opcode[8+:4]; reg_wdata <= tmdelay_val; spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+            reg_write <= 1'b1; reg_waddr <= opcode[8+:4]; reg_wdata <= tmdelay_val; next_instr(); end
 
           // Fx15 - LD DT, Vx
           // Fx18 - LD ST, Vx
           //            S1B| tmin<=Vx tmload<=1 laa<=PC lab<=2       |-------------------->tmload <= 0 S1E|
-          16'hF?15, 16'hF?18: begin tmdelay_load <= 1'b1; spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hF?15, 16'hF?18: begin tmdelay_load <= 1'b1; next_instr(); end
           // pitch := vx (0xFX3A) set the audio pattern playback rate to 4000*2^((vx-64)/48)Hz.
-          16'hF?3A:           begin audio_pitch  <= vx;   spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hF?3A: begin audio_pitch  <= vx; next_instr(); end
 
           // plane n (0xFN01) select zero or more drawing planes by bitmask (0 <= n <= 3).
-          16'hF?01: begin gfx_plane <= opcode[8+:2];      spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hF?01: begin gfx_plane <= opcode[8+:2]; next_instr(); end
           // 00FE*    Disable extended screen mode
           // 00FF*    Enable extended screen mode for full-screen graphics
-          16'h00FE, 16'h00FF: begin hires <= opcode[0];   spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'h00FE, 16'h00FF: begin hires <= opcode[0]; next_instr(); end
 
           // 00E0 => GPU CLEAR
           // 00CN*    Scroll display N lines down
@@ -447,7 +468,7 @@ module CPU(
           // Fx29 - LD F, Vx
           // x Set I = location of **5-byte** sprite for hex digit Vx.
           // FX30*    Point I to **10-byte** font sprite for digit VX (0..9)
-          16'hF?29, 16'hF?30: begin i <= char_addr; spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC; end
+          16'hF?29, 16'hF?30: begin i <= char_addr; next_instr(); end
 
           // --- init
           // laa <= i
@@ -455,19 +476,19 @@ module CPU(
           // state <= case () ...
           // ---
           // Fx33 - LD B, Vx   Store BCD representation of Vx in memory locations I, I+1, and I+2.
-          16'hF?33          : begin spec_add_16b <= i; lw_offset <= 4'd0; spec_add_8b <= 8'd0; state <= SCOMP_LD_SWMEM; end
+          16'hF?33          : begin lw_offset <= 4'd0; state <= SCOMP_LD_SWMEM; end
           // Fx55 - LD [I], Vx   Store registers V0 through Vx in   memory starting at location I.
           // 5XY2 save an inclusive range of registers to memory starting at i. (ORDER CAN BE DECENDING OR ASCENDING!)
-          16'hF?55, 16'h5??2: begin spec_add_16b <= i; lw_offset <= 4'd0; spec_add_8b <= 8'd0; state <= SCOMP_LD_SWMEM; end
+          16'hF?55, 16'h5??2: begin lw_offset <= 4'd0; state <= SCOMP_LD_SWMEM; end
           // Fx65 - LD Vx, [I]   Read  registers V0 through Vx from memory starting at location I.
           // 5XY3 load an inclusive range of registers from memory starting at i. (ORDER CAN BE DESCENDING OR ASCENDING!)
-          16'hF?65, 16'h5??3: begin spec_add_16b <= i; lw_offset <= 4'd0; spec_add_8b <= 8'd0; state <= SCOMP_LD_LFMEM; end
+          16'hF?65, 16'h5??3: begin lw_offset <= 4'd0; state <= SCOMP_LD_LFMEM; end
           // FN75 save v0-vn to flag registers. (generalizing SCHIP).
-          16'hF?75          : begin spec_add_16b <= i; lw_offset <= 4'd0; spec_add_8b <= 8'd0; state <= SCOMP_LD_SFLAG; end
+          16'hF?75          : begin lw_offset <= 4'd0; state <= SCOMP_LD_SFLAG; end
           // FN85 restore v0-vn from flag registers. (generalizing SCHIP).
-          16'hF?85          : begin spec_add_16b <= i; lw_offset <= 4'd0; spec_add_8b <= 8'd0; state <= SCOMP_LD_LWREG; end
+          16'hF?85          : begin lw_offset <= 4'd0; state <= SCOMP_LD_LWREG; end
           // F002 store 16 bytes starting at i in the audio pattern buffer.
-          16'hF002          : begin spec_add_16b <= i; lw_offset <= 4'd0; spec_add_8b <= 8'd0; state <= SCOMP_LD_LFMEM; end
+          16'hF002          : begin lw_offset <= 4'd0; state <= SCOMP_LD_LFMEM; end
 
           // 00FD*    Exit CHIP interpreter
           16'h00FD: begin halted <= 1'b1; end
@@ -476,13 +497,6 @@ module CPU(
           default : begin halted <= 1'b1; bad_opcode <= 1'b1; end
         endcase
       end
-      SCOMP_ESETI: begin
-        // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
-        i <= spec_add_sum;
-        spec_add_16b <= pc16;
-        spec_add_8b <= 8'd2;
-        state <= SSETPC;
-      end
       SCOMP_GFXWAIT: if (~gfx_busy) begin
         // for draw, VF must be set if collision occurs
         if (opcode === 16'hD???) begin
@@ -490,9 +504,7 @@ module CPU(
           reg_waddr <= 4'hF;
           reg_wdata <= {7'h0, gfx_collision};
         end
-        spec_add_16b <= pc16;
-        spec_add_8b <= 8'd2;
-        state <= SSETPC;
+        next_instr();
       end
       SCOMP_ALUWFLG: begin
         if (alu_flag_set) begin
@@ -502,48 +514,35 @@ module CPU(
         end else begin
           reg_write <= 1'b0;
         end
-        spec_add_16b <= pc16;
-        spec_add_8b <= 8'd2;
-        state <= SSETPC;
+        next_instr();
       end
       // Fx33 (SWMEM) (same as for Fx55/5xy2)
       // Fx55/5xy2 (SWMEM) (same as for BCD) (regs must already be reading based on opcode--)
       SCOMP_LD_SWMEM: begin
         // shared code
         mem_write_en <= 1'b1;
-        mem_addr <= spec_add_sum;
+        mem_addr <= mem_offset;
         // branch based on opcode
         if (opcode === 16'hF?33)
           mem_write_data <= {4'b0, vx_as_bcd[lr_offset[1:0]]};
         else
           mem_write_data <= vx;
-        // >>LOOP
-        {lw_offset, spec_add_8b} <= {lw_offset + 4'd1, 4'd0, lw_offset + 4'd1};
-        if (lw_offset >= lw_end_offset)
-          state <= SCOMP_LD_LDONE;
+        ld_loop();
       end
       // Fx65/5xy3 (LFMEM) (same as for F002)
       // F002 (LFMEM) (same for Fx65/5xy3)
       SCOMP_LD_LFMEM: begin
         reg_write <= 1'b0; // redundant? for some variants?
-        mem_addr <= spec_add_sum;
+        mem_addr <= mem_offset;
       end
       // -- Fx65/5xy3 p2 (LWREG) (same as Fx85) // mem_read_data is set
       // --- Fx85 (LWREG) (same as Fx65/5xy3) (rfl must already be reading based on opcode--)
       SCOMP_LD_LWREG: begin
-        // shared code
         reg_write <= 1'b1;
         reg_waddr <= lr_offset;
-        // branch based on opcode
-        if (opcode === 16'hF?85)
-          reg_wdata <= rfl_x; // (active flag register)
-        else
-          reg_wdata <= mem_read_data;
-        // >>LOOP
-        {lw_offset, spec_add_8b} <= {lw_offset + 4'd1, 4'd0, lw_offset + 4'd1};
-        if (lw_offset >= lw_end_offset)
-          state <= SCOMP_LD_LDONE;
-        else if (opcode === 16'hF?65 | opcode === 16'hF??3)
+        reg_wdata = opcode === 16'hF?85 ? rfl_x : mem_read_data;
+        ld_loop();
+        if (lw_offset < lw_end_offset && opcode === 16'hF?65 || opcode === 16'hF??3)
           state <= SCOMP_LD_LFMEM;
       end
       // --- Fx75 (SFLAG) (regs must already be reading based on opcode--)
@@ -555,34 +554,15 @@ module CPU(
       // -- F002 p2 LDAUD2 // mem_read_data is set
       SCOMP_LD_LAUD2: begin
         audio_pattern[lr_offset] <= mem_read_data;
-        // >>LOOP
-        {lw_offset, spec_add_8b} <= {lw_offset + 4'd1, 4'd0, lw_offset + 4'd1};
-        if (lw_offset >= lw_end_offset)
-          state <= SCOMP_LD_LDONE;
-        else
+        ld_loop();
+        if (lw_offset < lw_end_offset)
           state <= SCOMP_LD_LFMEM;
       end
       SCOMP_LD_LDONE: begin
         mem_write_en <= 1'b0;
         reg_write <= 1'b0;
         rfl_write <= 1'b0;
-        spec_add_16b <= pc16; spec_add_8b <= 8'd2; state <= SSETPC;
-      end
-      SSETPC: begin
-        // -- S1E --
-        tmdelay_load <= 1'b0; // stop loading timers
-        tmsound_load <= 1'b0;
-        stack_pp <= 1'b0; // end stack operation
-        reg_write <= 1'b0; // end reg write
-        gfx_start <= 1'b0; // end gfx op
-        // -- normal SSETPC content --
-        // update PC
-        pc <= spec_add_sum[11:1];
-        // put it on the bus
-        mem_addr <= {4'd0, spec_add_sum[11:1], 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
-        mem_write_en <= 1'b0; // read!
-        // next state
-        state <= SREADHI;
+        next_instr();
       end
       default halted <= 1'b1; // invalid state, halt
     endcase

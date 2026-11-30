@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module CPU_REG_FILE(
   // values of x and y, where to read from for vx/vy
   input  [3:0] rd_x, rd_y,

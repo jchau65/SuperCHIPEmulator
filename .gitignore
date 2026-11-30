@@ -1,3 +1,5 @@
 .vscode/
 sim
 *.vcd
+.envrc
+.direnv
