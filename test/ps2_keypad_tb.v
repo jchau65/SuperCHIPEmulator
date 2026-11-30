@@ -217,12 +217,16 @@ module ps2_keypad_tb;
         // ------------ Test 6 - Bad parity -------------
         $display("");
         $display("------------------ TEST 6 - BAD PARITY DROPS ------------------");
-        send_frame(code_for[4'hC], 1'b1);
-        expect_state(16'h0000, 4'h1, "6 press C bad parity ignored");
-        send_frame(code_for[4'hC], 1'b0);
-        expect_state(16'h1000, 4'hC, "6 press C");
-        release_key(code_for[4'hC]);
-        expect_state(16'h0000, 4'hC, "6 release C");
+        press(code_for[4'hF]);
+        release_key(code_for[4'hF]);
+        for (k = 0; k < 16; k = k + 1) begin
+            send_frame(code_for[k], 1'b1);
+            expect_state(16'h0000, k - 1, "6 press key bad parity ignored");
+            send_frame(code_for[k], 1'b0);
+            expect_state(16'h0001 << k, k[3:0], "6 press key");
+            release_key(code_for[k]);
+            expect_state(16'h0000, k[3:0], "6 release key");
+        end
         
         // finish line
         $finish;
