@@ -304,6 +304,16 @@ module ps2_keypad_tb;
             release_key(code_for[k]);
             expect_state(16'h0000, k[3:0], "6 release key");
         end
+
+        // ------------ Test 7 - Truncated frame ------------
+        $display(""); 
+        $display("------------------ TEST 7 - TRUNCATED FRAME -----------------");
+        press(code_for[4'hF]);
+        release_key(code_for[4'hF]);
+        for(k = 0; k < 16; k = k + 1) begin
+            send_partial(code_for[k]);
+            expect_state(16'h0000, k - 1, "7 truncated frame ignored");
+        end
         
         // finish line
         $finish;
