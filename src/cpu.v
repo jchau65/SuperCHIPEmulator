@@ -136,6 +136,7 @@ module CPU(
   assign stack_top16 = {4'd0, stack_top, 1'b0};
   CPU_STACK_ENGINE stack_engine(
     .do_pp(stack_pp),
+    .clock(tick_fsm),
     .reset(reset || sys_reset),
     .direction(~&(opcode[12+:4] ^ 4'h2)), // check for PUSH instruction
     .new_val(pc),
