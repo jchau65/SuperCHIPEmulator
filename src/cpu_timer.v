@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module CPU_Timer(
   // value to load in
   input [7:0]in,
@@ -17,18 +19,10 @@ module CPU_Timer(
   wire [7:0]inp_next;
   assign inp_next = load ? in : timer;
 
-  wire [7:0]timer_next;
-  CPU_SLOW_adder decrementer(
-    .c_in(1'b0),
-    .a(inp_next), // if load, take input, else take timer
-    .b((|inp_next & decrement) ? 8'hF : 8'h0), // only decrement if required, and if decrementing would not saturate
-    .sum(timer_next)
-  );
-
   always @(posedge clock) if (reset)
     timer <= 8'h00;
   else
-    timer <= timer_next;
+    timer <= |inp_next && decrement ? inp_next - 1 : 8'h00;
 
   assign active = timer > 8'h1; // Tone will only respond to values greater than x1
 endmodule

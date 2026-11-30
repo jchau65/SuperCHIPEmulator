@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module CPU_STACK_ENGINE(
   // hold through clock to either push or pop the stack
   input         do_pp, 

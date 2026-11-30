@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 // Font Lookup Tables
 
 module CPU_CHAR_ADDR_LUT(
