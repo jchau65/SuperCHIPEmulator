@@ -184,13 +184,15 @@ module ps2_keypad_tb;
         // ------------ Test 3 - 2 keys held at once, release one ------------
         $display("");
         $display("------------------ TEST 3 - 2 KEY PRESSES AT ONCE --> RELEASE ONE ------------------");
-        press(code_for[4'h1]); // 1 -> key 1
-        press(code_for[4'hF]); // V -> key F
-        expect_state(16'h8002, 4'hF, "3 hold 1 + V");
-        release_key(code_for[4'h1]);
-        expect_state(16'h8000, 4'hF, "3 release 1, V still held");
-        release_key(code_for[4'hF]);
-        expect_state(16'h0000, 4'hF, "3 release V");
+        for (k = 0; k < 16; k = k + 1) begin
+            press(code_for[k]); 
+            press(code_for[(k + 1) % 16]); 
+            expect_state(16'h0003 << k | 16'h0003 >> (16 - k), k + 1, "3 hold 2 keys");
+            release_key(code_for[k]);
+            expect_state(16'h0001 << (k + 1) | 16'h0001 >> (16 - (k + 1)), k + 1, "3 release 1, 1 still held");
+            release_key(code_for[(k + 1) % 16]);
+            expect_state(16'h0000, k + 1, "3 release last");
+        end
 
         // ------------ Test 4 - Unmapped key ------------
         $display("");
