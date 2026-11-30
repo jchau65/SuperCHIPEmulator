@@ -45,4 +45,10 @@ ok   [3 release V] keeb=0000 (exp 0000)  keeb_last=f (exp f)
 ------------------ TEST 4 - UNMAPPED KEY ------------------
 ok   [4 unmapped press ignored] keeb=0000 (exp 0000)  keeb_last=f (exp f)
 ok   [4 unmapped release ignored] keeb=0000 (exp 0000)  keeb_last=f (exp f)
-test/ps2_keypad_tb.v:204: $finish called at 54758105000 (1ps)
+
+------------------ TEST 5 - EXTENDED KEYS ------------------
+ok   [5 extended key 1 ignored] keeb=0000 (exp 0000)  keeb_last=f (exp f)
+ok   [5 press 1] keeb=0002 (exp 0002)  keeb_last=1 (exp 1)
+ok   [5 extended release 1 ignored] keeb=0002 (exp 0002)  keeb_last=1 (exp 1)
+ok   [5 release 1] keeb=0000 (exp 0000)  keeb_last=1 (exp 1)
+test/ps2_keypad_tb.v:218: $finish called at 62442105000 (1ps)
