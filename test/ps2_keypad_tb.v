@@ -276,16 +276,20 @@ module ps2_keypad_tb;
         // ------------ Test 5 - Extended Keys ------------
         $display("");
         $display("------------------ TEST 5 - EXTENDED KEYS ------------------");
-        send_byte(8'hE0);
-        press(code_for[4'h1]);
-        expect_state(16'h0000, 4'hF, "5 extended key 1 ignored");
-        press(code_for[4'h1]);
-        expect_state(16'h0002, 4'h1, "5 press 1");
-        send_byte(8'hE0);
-        release_key(code_for[4'h1]);
-        expect_state(16'h0002, 4'h1, "5 extended release 1 ignored");
-        release_key(code_for[4'h1]);
-        expect_state(16'h0000, 4'h1, "5 release 1");
+        press(code_for[4'hF]);
+        release_key(code_for[4'hF]);
+        for (k = 0; k < 16; k = k + 1) begin
+            send_byte(8'hE0);
+            press(code_for[k]);
+            expect_state(16'h0000, k - 1, "5 extended key press ignored");
+            press(code_for[k]);
+            expect_state(16'h0001 << k, k, "5 press key");
+            send_byte(8'hE0);
+            release_key(code_for[k]);
+            expect_state(16'h0001 << k, k, "5 extended release 1 ignored");
+            release_key(code_for[k]);
+            expect_state(16'h0000, k, "5 release 1");
+        end
 
         // ------------ Test 6 - Bad parity -------------
         $display("");
