@@ -154,7 +154,7 @@ module ps2_keypad_tb;
         code_for[4'hF] = 8'h2A; // V -> F 
     end
 
-    // ------------ Unmapped scan codes (set 2) for test 4 ------------
+    // ------------ Unmapped scan codes (set 2) for test 4 (AI-GENERATED) ------------
     localparam N_UNMAPPED = 56;
     reg [7:0] unmapped [0:N_UNMAPPED-1];
     initial begin
@@ -266,10 +266,12 @@ module ps2_keypad_tb;
         // ------------ Test 4 - Unmapped key ------------
         $display("");
         $display("------------------ TEST 4 - UNMAPPED KEY ------------------");
-        press(8'h4D); // code for the key 'P'
-        expect_state(16'h0000, 4'hF, "4 unmapped press ignored");
-        release_key(8'h4D);
-        expect_state(16'h0000, 4'hF, "4 unmapped release ignored");
+        for (k = 0; k < N_UNMAPPED; k = k + 1) begin
+            press(unmapped[k]);
+            expect_state(16'h0000, 4'h0, "4 press unmapped ignored");
+            release_key(unmapped[k]);
+            expect_state(16'h0000, 4'h0, "4 release unmapped ignored");
+        end
 
         // ------------ Test 5 - Extended Keys ------------
         $display("");
