@@ -311,8 +311,10 @@ module ps2_keypad_tb;
         press(code_for[4'hF]);
         release_key(code_for[4'hF]);
         for(k = 0; k < 16; k = k + 1) begin
-            send_partial(code_for[k]);
+            send_partial(code_for[k], 6);
             expect_state(16'h0000, k - 1, "7 truncated frame ignored");
+            press(code_for[k]);
+            expect_state(16'h0001 << k, k, "7 normal key press");
         end
         
         // finish line
