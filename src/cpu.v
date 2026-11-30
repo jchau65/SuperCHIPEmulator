@@ -317,32 +317,31 @@ module CPU(
   // - read 2 bytes @ PC from ram -> `opcode`
   // bytes in ram are ->>> HILO so we read HI of opcode and then LO
 
-  // what PC will be set to at end_instr;
-  reg [11:1] pc_next;
-
-  task jump_instr(input [11:0] addr);
-    pc_next = addr[11:1]; // PC is missing LSB
-    end_instr();
-  endtask;
-
-  task next_instr;
-    pc_next = pc + 11'd1; // PC is missing LSB, so PC+1 is equiv to PC+2
-    end_instr();
-  endtask;
-
-  task end_instr;
+  task jump_instr(input [11:1] addr);
     tmdelay_load <= 1'b0; // stop loading timers
     tmsound_load <= 1'b0;
     stack_pp  <= 1'b0; // end stack operation
     reg_write <= 1'b0; // end reg write
     gfx_start <= 1'b0; // end gfx op
     // update PC
-    pc <= pc_next;
+    pc <= addr;
     // put PC on the bus
-    mem_addr <= {4'd0, pc_next, 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
+    mem_addr <= {4'd0, addr, 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
     mem_write_en <= 1'b0; // read!
     // next state
     state <= SREADHI;
+  endtask
+
+  task next_instr;
+    jump_instr(pc + 11'd1); // PC is missing LSB, so PC+1 is equiv to PC+2
+  endtask
+
+  task skip_instr;
+    jump_instr(pc + 11'd2);
+  endtask
+
+  task loop_instr;
+    jump_instr(pc);
   endtask
 
   integer aud_rst_i;
@@ -401,18 +400,18 @@ module CPU(
       SCOMP_START: begin
         casez (opcode)
           // 00EE => RET  S1B| pp  <= 1   laa <= top lab <= 2     |--------------------------------->S1E
-          16'h00EE: begin stack_pp <= 1;       jump_instr({stack_top, 1'b0}); end
+          16'h00EE: begin stack_pp <= 1;       jump_instr(stack_top); end
           // 0NNN => IGN  S1B|            laa <= PC  lab <= 2     |--------------------------------->S1E
           // IGNORED (call machine language instruction doesn't even make sense... this isn't an emulator!)
           // 16'h0xxx: NOT IMPLEMENTED because some SCHIP/XO-CHIP instructions use this!
           // 1NNN => JMP  S1B|            laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h1???: begin                      jump_instr(nnn[11:0]); end
+          16'h1???: begin                      jump_instr(nnn[11:1]); end
           // 2NNN => CALL S1B| pp  <= 1   laa <= NNN lab <= 0     |--------------------------------->S1E
-          16'h2???: begin stack_pp <= 1;       jump_instr(nnn[11:0]); end
+          16'h2???: begin stack_pp <= 1;       jump_instr(nnn[11:1]); end
           // aNNN => LDI  S1B| i   <= NNN laa <= PC  lab <= 2     |--------------------------------->S1E
           16'hA???: begin i <= {4'b0, nnn};    next_instr(); end
           // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
-          16'hB???: begin                      jump_instr(nnn + {4'd0, vx}); end
+          16'hB???: begin                      jump_instr({nnn + {4'd0, vx}}[11:1]); end
           // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
           16'hF?1E: begin i <= i + {8'd0, vx}; next_instr(); end
 
@@ -424,11 +423,18 @@ module CPU(
           // Ex9E - SKP Vx
           // ExA1 - SKNP Vx
           //              S1B| laa <= PC  lab <= comp?4:2  |S1E
-          16'h3???, 16'h4???, 16'h5??0, 16'h9???, 16'hE?9E, 16'hE?A1: begin
-                          pc_next = pc + (comparator ? 11'd2 : 11'd1); next_instr(); end // remember, PC is missing LSB
+          16'h3???, 16'h4???, 16'h5??0, 16'h9???, 16'hE?9E, 16'hE?A1:
+            if (comparator)
+              skip_instr();
+            else
+              next_instr();
           // Fx0A - WAITK Vx
           //              S1B| laa <= PC  lab <= keyp?2:0  |S1E
-          16'hF?0A: begin pc_next = pc +   (keypress ? 11'd1 : 11'd0); next_instr(); end
+          16'hF?0A:
+            if (keypress)
+              next_instr();
+            else
+              loop_instr();
 
           // 6XKK => LOAD X<=KK
           // 7XKK => ADD X<=X+KK
@@ -540,7 +546,7 @@ module CPU(
       SCOMP_LD_LWREG: begin
         reg_write <= 1'b1;
         reg_waddr <= lr_offset;
-        reg_wdata = opcode === 16'hF?85 ? rfl_x : mem_read_data;
+        reg_wdata <= opcode === 16'hF?85 ? rfl_x : mem_read_data;
         ld_loop();
         if (lw_offset < lw_end_offset && opcode === 16'hF?65 || opcode === 16'hF??3)
           state <= SCOMP_LD_LFMEM;
