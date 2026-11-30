@@ -213,6 +213,16 @@ module ps2_keypad_tb;
         expect_state(16'h0002, 4'h1, "5 extended release 1 ignored");
         release_key(code_for[4'h1]);
         expect_state(16'h0000, 4'h1, "5 release 1");
+
+        // ------------ Test 6 - Bad parity -------------
+        $display("");
+        $display("------------------ TEST 6 - BAD PARITY DROPS ------------------");
+        send_frame(code_for[4'hC], 1'b1);
+        expect_state(16'h0000, 4'h1, "6 press C bad parity ignored");
+        send_frame(code_for[4'hC], 1'b0);
+        expect_state(16'h1000, 4'hC, "6 press C");
+        release_key(code_for[4'hC]);
+        expect_state(16'h0000, 4'hC, "6 release C");
         
         // finish line
         $finish;

@@ -51,4 +51,9 @@ ok   [5 extended key 1 ignored] keeb=0000 (exp 0000)  keeb_last=f (exp f)
 ok   [5 press 1] keeb=0002 (exp 0002)  keeb_last=1 (exp 1)
 ok   [5 extended release 1 ignored] keeb=0002 (exp 0002)  keeb_last=1 (exp 1)
 ok   [5 release 1] keeb=0000 (exp 0000)  keeb_last=1 (exp 1)
-test/ps2_keypad_tb.v:218: $finish called at 62442105000 (1ps)
+
+------------------ TEST 6 - BAD PARITY DROPS ------------------
+ok   [6 press C bad parity ignored] keeb=0000 (exp 0000)  keeb_last=1 (exp 1)
+ok   [6 press C] keeb=1000 (exp 1000)  keeb_last=c (exp c)
+ok   [6 release C] keeb=0000 (exp 0000)  keeb_last=c (exp c)
+test/ps2_keypad_tb.v:228: $finish called at 66285105000 (1ps)
