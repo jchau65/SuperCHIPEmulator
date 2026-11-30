@@ -312,9 +312,16 @@ module ps2_keypad_tb;
         release_key(code_for[4'hF]);
         for(k = 0; k < 16; k = k + 1) begin
             send_partial(code_for[k], 6);
+            #2_000_000; // >1ms TIMEOUT
             expect_state(16'h0000, k - 1, "7 truncated frame ignored");
             press(code_for[k]);
             expect_state(16'h0001 << k, k, "7 normal key press");
+            send_byte(8'hF0);
+            send_partial(code_for[k], 6);
+            #2_000_000;
+            expect_state(16'h0001 << k, k, "7 truncated release ignored");
+            release_key(code_for[k]);
+            expect_state(16'h0000, k, "7 normal key release");
         end
         
         // finish line
