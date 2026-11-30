@@ -80,38 +80,10 @@ module CPU(
   //            this region is *not* executable
 
   // --- General Vx registers V0-VF ---
-  wire [7:0] vx, vy;  // used by opcodes generally
-  reg      reg_write; // hold through clock to write reg_waddr
-  reg [3:0]reg_waddr;
-  reg [7:0]reg_wdata;
-  // Fx55 - LD [I], Vx   Store registers V0 through Vx in   memory starting at location I.
-  // save vx - vy (0x5XY2) save an inclusive range of registers to memory starting at i. (ORDER CAN BE DECENDING OR ASCENDING!)
-  // saveflags vx (0xFN75) save v0-vn to flag registers. (generalizing SCHIP).
-  wire vx_is_vn;
-  assign vx_is_vn = (opcode === 16'hF?55) || (opcode === 16'h5??2) || (opcode === 16'hF?75);
-  // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
-  wire vx_is_v0;
-  assign vx_is_v0 = opcode === 16'hB???;
-  CPU_REG_FILE registers(
-    .rd_x(vx_is_v0 ? 4'h0 : (vx_is_vn ? lr_offset: x)), .vx(vx),
-    .rd_y(y), .vy(vy),
-    .clock(tick_fsm),
-    .reset(reset || sys_reset),
-    .write(reg_write), .write_addr(reg_waddr), .write_data(reg_wdata)
-  );
+  reg [7:0]regs[15:0];
 
-  // --- Flag Registers --- 
-  wire [7:0] rfl_x; // used by opcodes generally
-  reg      rfl_write; // hold through clock to write rfl_waddr
-  reg [3:0]rfl_waddr;
-  reg [7:0]rfl_wdata;
-  CPU_REG_FILE flag_registers(
-    .rd_x(lr_offset), .vx(rfl_x), .vy(),
-    .rd_y(4'b0),
-    .clock(tick_fsm),
-    .reset(sys_reset),
-    .write(rfl_write), .write_addr(rfl_waddr), .write_data(rfl_wdata)
-  );
+  // --- Saved Registers --- 
+  reg [7:0]saved_regs[15:0];
 
   // --- Program Counter and Index Register---
   // 12-bit for the typical 4096 bytes of RAM (does long jump even exist?)
@@ -147,9 +119,9 @@ module CPU(
   reg [3:0]alu_op;
   always @(*)
     casez (opcode)
-      16'h6???: {alu_x, alu_y, alu_op} = {vx,   kk, 4'h0}; // COPY   KK
-      16'h7???: {alu_x, alu_y, alu_op} = {vx,   kk, 4'h4}; // ADD VX+KK
-      16'h8???: {alu_x, alu_y, alu_op} = {vx,   vy, opcode[0+:4]}; // OP VX VY
+      16'h6???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h0}; // COPY   KK
+      16'h7???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h4}; // ADD VX+KK
+      16'h8???: {alu_x, alu_y, alu_op} = {regs[x], regs[y], n}; // OP VX VY
       16'hC???: {alu_x, alu_y, alu_op} = {rand_src, kk, 4'h2}; // AND RAND&KK
       default:  {alu_x, alu_y, alu_op} = 20'd0;
     endcase
@@ -173,7 +145,7 @@ module CPU(
   wire [7:0]tmdelay_val;
   reg tmdelay_load;
   CPU_Timer tmdelay(
-    .in(vx),
+    .in(regs[x]),
     .clock(tick_fsm),
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
@@ -183,7 +155,7 @@ module CPU(
   // sound timer
   reg tmsound_load;
   CPU_Timer tmsound(
-    .in(vx),
+    .in(regs[x]),
     .clock(tick_fsm),
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
@@ -194,7 +166,7 @@ module CPU(
   // --- BCD ENCODER ---
   // as legally required
   wire [3:0]vx_as_bcd[2:0];
-  BCD_ENCODER bcd(.binary(vx), .decimal(vx_as_bcd));
+  BCD_ENCODER bcd(.binary(regs[x]), .decimal(vx_as_bcd));
 
   // --- STATE ---
   reg [5:0]state;
@@ -217,18 +189,18 @@ module CPU(
   // --- For Comparator Opcodes ---
   // is the current key we are checking for pressed
   wire keypress;
-  assign keypress = &((16'd1 << vx[3:0]) & keeb);
+  assign keypress = &((16'd1 << regs[x][3:0]) & keeb);
 
   // store the result of comparisons that happen in opcodes
   reg comparator; 
 
   always @(*)
     casez (opcode)
-      16'h3???: comparator = vx == kk; // SKIPEQ
-      16'h4???: comparator = vx != kk; // SKIPNE
-      16'h5???: comparator = vx == vy; // SKIPEQ
-      16'h9???: comparator = vx != vy; // SKIPNE
-      16'hF?0A: comparator = {4'b0000, keeb_last} == vx; // WAITK Vx
+      16'h3???: comparator = regs[x] == kk; // SKIPEQ
+      16'h4???: comparator = regs[x] != kk; // SKIPNE
+      16'h5???: comparator = regs[x] == regs[y]; // SKIPEQ
+      16'h9???: comparator = regs[x] != regs[y]; // SKIPNE
+      16'hF?0A: comparator = {4'b0000, keeb_last} == regs[x]; // WAITK Vx
       default:  comparator = 1'b0;
     endcase
 
@@ -238,10 +210,10 @@ module CPU(
 
   // --- Graphics ---
   wire [15:0]char_addr;
-  CPU_CHAR_ADDR_LUT lu1(.hex_char(vx[3:0]), .hires(opcode === 16'hF?30), .address(char_addr));
+  CPU_CHAR_ADDR_LUT lu1(.hex_char(regs[x][3:0]), .hires(opcode === 16'hF?30), .address(char_addr));
   assign gfx_i = i;
-  assign gfx_x = vx;
-  assign gfx_y = vy;
+  assign gfx_x = regs[x];
+  assign gfx_y = regs[y];
 
   always @(*)
     casez (opcode)
@@ -326,7 +298,6 @@ module CPU(
     tmdelay_load <= 1'b0; // stop loading timers
     tmsound_load <= 1'b0;
     stack_pp  <= 1'b0; // end stack operation
-    reg_write <= 1'b0; // end reg write
     gfx_start <= 1'b0; // end gfx op
     // update PC
     pc <= addr;
@@ -350,6 +321,8 @@ module CPU(
   endtask
 
   integer aud_rst_i;
+  integer reg_rst_i;
+  integer rfl_rst_i;
   always @(posedge tick_fsm) if (reset || sys_reset) begin
     // reset outputs!
     mem_addr       <= 16'h0200;
@@ -364,10 +337,16 @@ module CPU(
     for (aud_rst_i = 0; aud_rst_i < 16; aud_rst_i = aud_rst_i + 1) // :ct:
       audio_pattern[aud_rst_i] <= 8'h00; // as specified
 
+    for (reg_rst_i = 0; reg_rst_i < 16; reg_rst_i = reg_rst_i + 1)
+      regs[reg_rst_i] <= 8'h00;
+
+    if (sys_reset)
+      for (rfl_rst_i = 0; rfl_rst_i < 16; rfl_rst_i = rfl_rst_i + 1)
+        saved_regs[rfl_rst_i] <= 8'h00;
+
     halted     <= 1'b0;
     bad_opcode <= 1'b0;
 
-    // reset all variables not handled in modules
     pc <= 11'h0200;
     i  <= 16'h0000;
 
@@ -416,9 +395,9 @@ module CPU(
           // aNNN => LDI  S1B| i   <= NNN laa <= PC  lab <= 2     |--------------------------------->S1E
           16'hA???: begin i <= {4'b0, nnn};    next_instr(); end
           // bNNN => JMPO S1B|            laa <= NNN lab <= V[0]  |--------------------------------->S1E
-          16'hB???: begin                      jump_instr({nnn + {4'd0, vx}}[11:1]); end
+          16'hB???: begin                      jump_instr({nnn + {4'd0, regs[0]}}[11:1]); end
           // Fx1E => ADI  S1B|            laa <= I   lab <= V[x]  |  I <= las  laa <= PC  lab <= 2  |S1E
-          16'hF?1E: begin i <= i + {8'd0, vx}; next_instr(); end
+          16'hF?1E: begin i <= i + {8'd0, regs[x]}; next_instr(); end
 
           // i := long NNNN (0xF000, 0xNNNN) load i with a 16-bit address.
           16'hF000: begin fetch_large_argument <= 1'b1; next_instr(); end // there is logic in SREADLO to finish this operation
@@ -448,19 +427,17 @@ module CPU(
           //            |S1B  alu <= vxvy aluo <= op || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           // cXKK => RNG Vx<=RAND&KK
           //            |S1B  alu <= RRKK aluo <= &  || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
-          16'h6???, 16'h7???, 16'h8???, 16'hC???: begin
-            reg_write <= 1'b1; reg_waddr <= x; reg_wdata <= alu_result; state <= SCOMP_ALUWFLG; end
+          16'h6???, 16'h7???, 16'h8???, 16'hC???: begin regs[x] <= alu_result; state <= SCOMP_ALUWFLG; end
           // Fx07 - LD Vx, DT
           //            |S1B  <cfg reg>
-          16'hF?07: begin
-            reg_write <= 1'b1; reg_waddr <= x; reg_wdata <= tmdelay_val; next_instr(); end
+          16'hF?07: begin regs[x] <= tmdelay_val; next_instr(); end
 
           // Fx15 - LD DT, Vx
           // Fx18 - LD ST, Vx
           //            S1B| tmin<=Vx tmload<=1 laa<=PC lab<=2       |-------------------->tmload <= 0 S1E|
           16'hF?15, 16'hF?18: begin tmdelay_load <= 1'b1; next_instr(); end
           // pitch := vx (0xFX3A) set the audio pattern playback rate to 4000*2^((vx-64)/48)Hz.
-          16'hF?3A: begin audio_pitch  <= vx; next_instr(); end
+          16'hF?3A: begin audio_pitch  <= regs[x]; next_instr(); end
 
           // plane n (0xFN01) select zero or more drawing planes by bitmask (0 <= n <= 3).
           16'hF?01: begin gfx_plane <= x[1:0]; next_instr(); end
@@ -505,30 +482,22 @@ module CPU(
           16'h00FD: begin halted <= 1'b1; end
           
           // report errors / invalid instructions
-          default : begin halted <= 1'b1; bad_opcode <= 1'b1; end
+          default: begin halted <= 1'b1; bad_opcode <= 1'b1; end
         endcase
       end
       SCOMP_GFXWAIT: if (~gfx_busy) begin
         // for draw, VF must be set if collision occurs
-        if (opcode === 16'hD???) begin
-          reg_write <= 1'b1;
-          reg_waddr <= 4'hF;
-          reg_wdata <= {7'h0, gfx_collision};
-        end
+        if (opcode === 16'hD???)
+          regs[4'hF] <= {7'h0, gfx_collision};
         next_instr();
       end
       SCOMP_ALUWFLG: begin
-        if (alu_flag_set) begin
-          reg_write <= 1'b1;
-          reg_waddr <= 4'hF;
-          reg_wdata <= {7'h0, alu_flag};
-        end else begin
-          reg_write <= 1'b0;
-        end
+        if (alu_flag_set)
+          regs[4'hF] <= {7'h0, alu_flag};
         next_instr();
       end
       // Fx33 (SWMEM) (same as for Fx55/5xy2)
-      // Fx55/5xy2 (SWMEM) (same as for BCD) (regs must already be reading based on opcode--)
+      // Fx55/5xy2 (SWMEM) (same as for BCD)
       SCOMP_LD_SWMEM: begin
         // shared code
         mem_write_en <= 1'b1;
@@ -537,30 +506,25 @@ module CPU(
         if (opcode === 16'hF?33)
           mem_write_data <= {4'b0, vx_as_bcd[lr_offset[1:0]]};
         else
-          mem_write_data <= vx;
+          mem_write_data <= regs[x];
         ld_loop();
       end
       // Fx65/5xy3 (LFMEM) (same as for F002)
       // F002 (LFMEM) (same for Fx65/5xy3)
       SCOMP_LD_LFMEM: begin
-        reg_write <= 1'b0; // redundant? for some variants?
         mem_addr <= mem_offset;
       end
       // -- Fx65/5xy3 p2 (LWREG) (same as Fx85) // mem_read_data is set
-      // --- Fx85 (LWREG) (same as Fx65/5xy3) (rfl must already be reading based on opcode--)
+      // --- Fx85 (LWREG) (same as Fx65/5xy3)
       SCOMP_LD_LWREG: begin
-        reg_write <= 1'b1;
-        reg_waddr <= lr_offset;
-        reg_wdata <= opcode === 16'hF?85 ? rfl_x : mem_read_data;
+        regs[lr_offset] <= opcode === 16'hF?85 ? saved_regs[x] : mem_read_data;
         ld_loop();
         if (lw_offset < lw_end_offset && opcode === 16'hF?65 || opcode === 16'hF??3)
           state <= SCOMP_LD_LFMEM;
       end
-      // --- Fx75 (SFLAG) (regs must already be reading based on opcode--)
+      // --- Fx75 (SFLAG)
       SCOMP_LD_SFLAG: begin
-        rfl_write <= 1'b1;
-        rfl_waddr <= lr_offset;
-        rfl_wdata <= vx;
+        saved_regs[lr_offset] <= regs[x];
       end
       // -- F002 p2 LDAUD2 // mem_read_data is set
       SCOMP_LD_LAUD2: begin
@@ -571,11 +535,9 @@ module CPU(
       end
       SCOMP_LD_LDONE: begin
         mem_write_en <= 1'b0;
-        reg_write <= 1'b0;
-        rfl_write <= 1'b0;
         next_instr();
       end
-      default halted <= 1'b1; // invalid state, halt
+      default: halted <= 1'b1; // invalid state, halt
     endcase
   end
 endmodule
