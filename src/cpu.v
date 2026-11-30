@@ -93,8 +93,8 @@ module CPU(
   wire vx_is_v0;
   assign vx_is_v0 = opcode === 16'hB???;
   CPU_REG_FILE registers(
-    .rd_x(vx_is_v0 ? 4'h0 : (vx_is_vn ? lr_offset: opcode[8+:4])), .vx(vx),
-    .rd_y(opcode[4+:4]), .vy(vy),
+    .rd_x(vx_is_v0 ? 4'h0 : (vx_is_vn ? lr_offset: x)), .vx(vx),
+    .rd_y(y), .vy(vy),
     .clock(tick_fsm),
     .reset(reset || sys_reset),
     .write(reg_write), .write_addr(reg_waddr), .write_data(reg_wdata)
@@ -207,6 +207,12 @@ module CPU(
   assign nnn = opcode[0+:12];
   wire [7:0] kk;
   assign kk = opcode[0+:8];
+  wire [3:0] x;
+  assign x = opcode[8+:4];
+  wire [3:0] y;
+  assign y = opcode[4+:4];
+  wire [3:0] n;
+  assign n = opcode[0+:4];
 
   // --- For Comparator Opcodes ---
   // is the current key we are checking for pressed
@@ -242,22 +248,22 @@ module CPU(
       // 00E0 => GPU CLEAR
       16'h00E0: begin gfx_cmd = 3'd0; gfx_n = 4'd4;         end // gfx_n = 4 is not important, but hopefully minimizes synthesis complexity
       // DXYN*    Show N-byte sprite from M(I) at coords (VX,VY), VF := collision. If N=0 and extended mode, show 16x16 sprite.
-      16'hD???: begin gfx_cmd = 3'd1; gfx_n = opcode[0+:4]; end
+      16'hD???: begin gfx_cmd = 3'd1; gfx_n = n; end
       // 00CN*    Scroll display N lines down
-      16'h00C?: begin gfx_cmd = 3'd2; gfx_n = opcode[0+:4]; end
+      16'h00C?: begin gfx_cmd = 3'd2; gfx_n = n; end
       // 00FB*    Scroll display 4 pixels right
       16'h00FB: begin gfx_cmd = 3'd3; gfx_n = 4'd4;         end
       // 00FC*    Scroll display 4 pixels left
       16'h00FC: begin gfx_cmd = 3'd4; gfx_n = 4'd4;         end
       // scroll-up n (0x00DN) scroll the contents of the display up by 0-15 pixels.
-      16'h00D?: begin gfx_cmd = 3'd5; gfx_n = opcode[0+:4]; end
+      16'h00D?: begin gfx_cmd = 3'd5; gfx_n = n; end
       default:  begin gfx_cmd = 3'd0; gfx_n = 4'd4;         end
     endcase
 
   // --- Memory Stuff ---
   // read direction: 1 = forward, 0 = reverse
   wire lw_read_direction;
-  assign lw_read_direction = ((opcode === 16'h5??2) || (opcode === 16'h5??3)) ? opcode[8+:4] >= opcode[4+:4] : 1;
+  assign lw_read_direction = ((opcode === 16'h5??2) || (opcode === 16'h5??3)) ? x >= y : 1;
   // large write end offset - writing to the target at addr+:(lw_end_offset+1)
   reg [3:0]lw_end_offset;
   always @(*)
@@ -268,11 +274,10 @@ module CPU(
       // Fx65 - LD Vx, [I]   Read  registers V0 through Vx from memory starting at location I.
       // saveflags vx (0xFN75) save v0-vn to flag registers. (generalizing SCHIP).
       // loadflags vx (0xFN85) restore v0-vn from flag registers. (generalizing SCHIP).
-      16'hF?55, 16'hF?65, 16'hF?75, 16'hF?85: lw_end_offset = opcode[8+:4];
+      16'hF?55, 16'hF?65, 16'hF?75, 16'hF?85: lw_end_offset = x;
       // save vx - vy (0x5XY2) save an inclusive range of registers to memory starting at i. (ORDER CAN BE DECENDING OR ASCENDING!)
       // load vx - vy (0x5XY3) load an inclusive range of registers from memory starting at i. (ORDER CAN BE DESCENDING OR ASCENDING!)
-      //                  lw_end_offset = x > y ? x - y : y - x
-      16'h5??2, 16'h5??3: lw_end_offset = opcode[8+:4] > opcode[4+:4] ? opcode[8+:4] - opcode[4+:4] : opcode[4+:4] - opcode[8+:4];
+      16'h5??2, 16'h5??3: lw_end_offset = x > y ? x - y : y - x;
       // audio (0xF002) store 16 bytes starting at i in the audio pattern buffer.
       16'hF002: lw_end_offset = 4'd15;
       default:  lw_end_offset = 4'd0;
@@ -444,11 +449,11 @@ module CPU(
           // cXKK => RNG Vx<=RAND&KK
           //            |S1B  alu <= RRKK aluo <= &  || write <= 1 waddr <= x wdata <= res rfs <= aluwf rfv <= aluf
           16'h6???, 16'h7???, 16'h8???, 16'hC???: begin
-            reg_write <= 1'b1; reg_waddr <= opcode[8+:4]; reg_wdata <= alu_result; state <= SCOMP_ALUWFLG; end
+            reg_write <= 1'b1; reg_waddr <= x; reg_wdata <= alu_result; state <= SCOMP_ALUWFLG; end
           // Fx07 - LD Vx, DT
           //            |S1B  <cfg reg>
           16'hF?07: begin
-            reg_write <= 1'b1; reg_waddr <= opcode[8+:4]; reg_wdata <= tmdelay_val; next_instr(); end
+            reg_write <= 1'b1; reg_waddr <= x; reg_wdata <= tmdelay_val; next_instr(); end
 
           // Fx15 - LD DT, Vx
           // Fx18 - LD ST, Vx
@@ -458,7 +463,7 @@ module CPU(
           16'hF?3A: begin audio_pitch  <= vx; next_instr(); end
 
           // plane n (0xFN01) select zero or more drawing planes by bitmask (0 <= n <= 3).
-          16'hF?01: begin gfx_plane <= opcode[8+:2]; next_instr(); end
+          16'hF?01: begin gfx_plane <= x[1:0]; next_instr(); end
           // 00FE*    Disable extended screen mode
           // 00FF*    Enable extended screen mode for full-screen graphics
           16'h00FE, 16'h00FF: begin hires <= opcode[0]; next_instr(); end
