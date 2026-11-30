@@ -35,33 +35,33 @@ module CPU_SLOW_adder(input c_in, input [7:0] a, b, output [7:0] sum, output c_o
   full_adder fa1(c_in,     a[0], b[0], sum[0], carry[0]);
   full_adder fa2(carry[0], a[1], b[1], sum[1], carry[1]);
   full_adder fa3(carry[1], a[2], b[2], sum[2], carry[2]);
-  full_adder fa3(carry[2], a[3], b[3], sum[3], carry[3]);
-  full_adder fa3(carry[3], a[4], b[4], sum[4], carry[4]);
-  full_adder fa3(carry[4], a[5], b[5], sum[5], carry[5]);
-  full_adder fa3(carry[5], a[6], b[6], sum[6], carry[6]);
-  full_adder fa3(carry[6], a[7], b[7], sum[7], c_out);
+  full_adder fa4(carry[2], a[3], b[3], sum[3], carry[3]);
+  full_adder fa5(carry[3], a[4], b[4], sum[4], carry[4]);
+  full_adder fa6(carry[4], a[5], b[5], sum[5], carry[5]);
+  full_adder fa7(carry[5], a[6], b[6], sum[6], carry[6]);
+  full_adder fa8(carry[6], a[7], b[7], sum[7], c_out);
 endmodule
 
 // a carry-select adder
-module CPU_LARGE_adder(input c_in, input [15:0] large, input [7:0] small, output [15:0] sum, output c_out);
+module CPU_LARGE_adder(input c_in, input [15:0] in_large, input [7:0] in_small, output [15:0] sum, output c_out);
   wire [7:0] lower_s;
   wire       lower_c;
-  CPU_ALU_adder add_lower(c_in, large[7:0], small, lower_s, lower_c);
+  CPU_ALU_adder add_lower(.c_in, .a(in_large[7:0]), .b(in_small), .sum(lower_s), .c_out(lower_c));
 
   wire [7:0] upper_s_0;
-  wire [7:0] upper_c_0;
-  CPU_SLOW_adder assume_c0(.c_in(1'b0), large[15:8], 8'd0, .sum(upper_s_0), .c_out(upper_c_0));
+  wire       upper_c_0;
+  CPU_SLOW_adder assume_c0(.c_in(1'b0), .a(in_large[15:8]), .b(8'd0), .sum(upper_s_0), .c_out(upper_c_0));
 
   wire [7:0] upper_s_1;
-  wire [7:0] upper_c_1;
-  CPU_SLOW_adder assume_c1(.c_in(1'b1), large[15:8], 8'd0, .sum(upper_s_1), .c_out(upper_c_1));
+  wire       upper_c_1;
+  CPU_SLOW_adder assume_c1(.c_in(1'b1), .a(in_large[15:8]), .b(8'd0), .sum(upper_s_1), .c_out(upper_c_1));
 
   assign sum = lower_c ? {upper_s_1, lower_s} : {upper_s_0, lower_s};
-  assign c_out = lower_c ? upper_c_1 : uppper_c_0;
+  assign c_out = lower_c ? upper_c_1 : upper_c_0;
 endmodule
 
 // 8-bit add,sub,or,and,xor,shr,shl
-module CPU_ALU(input [7:0]vx, vy, input [3:0] op, output [7:0]result, output flag, output write_vf);
+module CPU_ALU(input [7:0]vx, vy, input [3:0] op, output reg [7:0]result, output reg flag, output reg write_vf);
   reg cin;
   reg [7:0]addx;
   reg [7:0]addy;
@@ -81,16 +81,16 @@ module CPU_ALU(input [7:0]vx, vy, input [3:0] op, output [7:0]result, output fla
 
   always @(*) begin
     case (op)
-      4'h0: {out, flag, write_vf} = {vy     , 1'd0 , 1'b0}; // COPY y
-      4'h1: {out, flag, write_vf} = {vx | vy, 1'd0 , 1'b0}; // OR
-      4'h2: {out, flag, write_vf} = {vx & vy, 1'd0 , 1'b0}; // AND
-      4'h3: {out, flag, write_vf} = {vx ^ vy, 1'd0 , 1'b0}; // XOR
-      4'h4: {out, flag, write_vf} = {adds   , addc , 1'b1}; // ADD
-      4'h5: {out, flag, write_vf} = {adds   , addc , 1'b1}; // SUB x - y (is the carry flag correctly set when borrowing?)
-      4'h6: {out, flag, write_vf} = {vx>>1  , vx[0], 1'b1}; // SHR
-      4'h7: {out, flag, write_vf} = {adds   , addc , 1'b1}; // SUB y - x (? same as ^^)
-      4'hE: {out, flag, write_vf} = {vx<<1  , vx[7], 1'b1}; // SHL
-      default: {out, flag, write_vf} = {vx  , 1'd0 , 1'b0}; // COPY x
+      4'h0: {result, flag, write_vf} = {vy     , 1'd0 , 1'b0}; // COPY y
+      4'h1: {result, flag, write_vf} = {vx | vy, 1'd0 , 1'b0}; // OR
+      4'h2: {result, flag, write_vf} = {vx & vy, 1'd0 , 1'b0}; // AND
+      4'h3: {result, flag, write_vf} = {vx ^ vy, 1'd0 , 1'b0}; // XOR
+      4'h4: {result, flag, write_vf} = {adds   , addc , 1'b1}; // ADD
+      4'h5: {result, flag, write_vf} = {adds   , addc , 1'b1}; // SUB x - y (is the carry flag correctly set when borrowing?)
+      4'h6: {result, flag, write_vf} = {vx>>1  , vx[0], 1'b1}; // SHR
+      4'h7: {result, flag, write_vf} = {adds   , addc , 1'b1}; // SUB y - x (? same as ^^)
+      4'hE: {result, flag, write_vf} = {vx<<1  , vx[7], 1'b1}; // SHL
+      default: {result, flag, write_vf} = {vx  , 1'd0 , 1'b0}; // COPY x
     endcase
   end
 endmodule

@@ -12,7 +12,7 @@ module CPU_REG_FILE(
   // addr to write to
   input  [3:0] write_addr,
   // data to write
-  input  [7:0] write_data,
+  input  [7:0] write_data
 );
   // 16 8-bit registers V0-VF
   reg [7:0]register[15:0];
