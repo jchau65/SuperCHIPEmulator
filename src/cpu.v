@@ -442,7 +442,7 @@ module CPU(
           // 00FC*    Scroll display 4 pixels left
           // scroll-up n (0x00DN) scroll the contents of the display up by 0-15 pixels.
           // DXYN*    Show N-byte sprite from M(I) at coords (VX,VY), VF := collision. If N=0 and extended mode, show 16x16 sprite.
-          16'h00E0, 16'h00C?, 16'h00FB, 16'h00FC, 16'h00D?: begin gfx_start <= 1'b1; state <= SCOMP_GFXWAIT; end
+          16'h00E0, 16'h00C?, 16'h00FB, 16'h00FC, 16'hD???: begin gfx_start <= 1'b1; state <= SCOMP_GFXWAIT; end
 
           // Fx29 - LD F, Vx
           // x Set I = location of **5-byte** sprite for hex digit Vx.
@@ -484,6 +484,12 @@ module CPU(
         state <= SSETPC;
       end
       SCOMP_GFXWAIT: if (~gfx_busy) begin
+        // for draw, VF must be set if collision occurs
+        if (opcode === 16'hD???) begin
+          reg_write <= 1'b1;
+          reg_waddr <= 4'hF;
+          reg_wdata <= {7'h0, gfx_collision};
+        end
         spec_add_16b <= pc16;
         spec_add_8b <= 8'd2;
         state <= SSETPC;
