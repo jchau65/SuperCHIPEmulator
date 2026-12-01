@@ -400,4 +400,10 @@ ok   [8 glitch filtered, next byte ok] keeb=1000 (exp 1000)  keeb_last=c (exp c)
 ok   [8 glitch filtered, next byte ok] keeb=2000 (exp 2000)  keeb_last=d (exp d)
 ok   [8 glitch filtered, next byte ok] keeb=4000 (exp 4000)  keeb_last=e (exp e)
 ok   [8 glitch filtered, next byte ok] keeb=8000 (exp 8000)  keeb_last=f (exp f)
-test/ps2_keypad_tb.v:342: $finish called at 680065585000 (1ps)
+
+------------------ TEST 9 - RESET WHILE KEYS ARE HELD ------------------
+ok   [9 4 keys held] keeb=001e (exp 001e)  keeb_last=4 (exp 4)
+ok   [9 reset while keys are held] keeb=0000 (exp 0000)  keeb_last=0 (exp 0)
+----------------------------------------------------------------------------------------------
+PASS: ps2_keypad - 387 checks
+test/ps2_keypad_tb.v:360: $finish called at 683907585000 (1ps)

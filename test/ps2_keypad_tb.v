@@ -338,7 +338,23 @@ module ps2_keypad_tb;
             release_key(code_for[k]);
         end
 
-        
+        // ----------- Test 9 - Reset while keys are held ------------
+        $display("");
+        $display("------------------ TEST 9 - RESET WHILE KEYS ARE HELD ------------------");
+        press(code_for[4'h1]);
+        press(code_for[4'h2]);
+        press(code_for[4'h3]);
+        press(code_for[4'h4]);
+        expect_state(16'h001E, 4'h4, "9 4 keys held");
+        rst = 1'b1;
+        expect_state(16'h0000, 4'h0, "9 reset while keys are held");
+
+        // Final result display
+        $display("----------------------------------------------------------------------------------------------");
+        if (errors == 0)
+            $display("PASS: ps2_keypad - %0d checks", checks);
+        else
+            $display("FAIL: ps2_keypad - %0d of %0d checks failed", errors, checks);
         
         // finish line
         $finish;
