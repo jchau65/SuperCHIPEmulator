@@ -37,8 +37,9 @@ module audio #(
 
     // ------------ Phase accumulator ------------
     reg [ACC_BITS - 1:0] acc;
+    reg carry;
 
     always @(posedge clk) begin
-        
+        {carry, acc} <= acc + pitch_rom[pitch];
     end
 endmodule
