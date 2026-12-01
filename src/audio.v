@@ -17,7 +17,7 @@
 
 `timescale 1ns / 1ps
 module audio #(
-    parameter ACC_BITS = 30,    // number of bits in phase accumulator
+    parameter ACC_BITS = 32,    // number of bits in phase accumulator
 )
 (
     input wire         clk,            // 100 MHz board clock
@@ -31,12 +31,14 @@ module audio #(
 
     // we need to make the formula for rate, but 2^x isn't computable in hardware directly
     // solution: make a phase accumulator with a lookup table
+    // ------------ Lookup table ------------
+    reg [ACC_BITS - 1:0] pitch_rom [0:255];
+    initial $readmemh("audio_phase_acc.mem", pitch_rom);
 
     // ------------ Phase accumulator ------------
-    reg [ACC_BITS - 1:0] acc_bits;
-    integer f_clk = 100_000_000;     // board frequency
+    reg [ACC_BITS - 1:0] acc;
 
     always @(posedge clk) begin
-        integer inc = 
+        
     end
 endmodule
