@@ -16,7 +16,10 @@
 // rate = 4000 x 2^((pitch - 64) / 48) bits per second
 
 `timescale 1ns / 1ps
-module audio (
+module audio #(
+    parameter ACC_BITS = 30,    // number of bits in phase accumulator
+)
+(
     input wire         clk,            // 100 MHz board clock
     input wire         rst,            // silences the output and restarts the pattern
     input wire         tone,           // sounds plays when this is 1
@@ -25,4 +28,15 @@ module audio (
     output reg         aud_pwm,        // open-drain pin
     output reg         aud_sd          // 1 turns on the board's audio amplifier
 );
+
+    // we need to make the formula for rate, but 2^x isn't computable in hardware directly
+    // solution: make a phase accumulator with a lookup table
+
+    // ------------ Phase accumulator ------------
+    reg [ACC_BITS - 1:0] acc_bits;
+    integer f_clk = 100_000_000;     // board frequency
+
+    always @(posedge clk) begin
+        integer inc = 
+    end
 endmodule
