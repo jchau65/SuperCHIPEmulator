@@ -21,9 +21,6 @@ with open("audio_phase_acc.mem", "w") as f:
                 inc -= pow(16, j)
                 digit += 1
 
-            # gets the remainder so that the next digit is ready to be processed
-            inc = inc % pow(16, j)
-
             # hex converter
             match digit:
                 case 10:
