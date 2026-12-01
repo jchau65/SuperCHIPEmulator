@@ -1,0 +1,28 @@
+// General documentation to add to the google doc later
+
+// CPU loads 16 byte pattern buffer using opcode F002. Each bit is one sample of a 1-bit
+// waveform: 1 = high, 0 = low.
+
+// There is a pitch register: 8 bits, set with FX3A. It sets how fast the 
+// audio is stepped through, controlling the pitch.
+
+// While 'tone' is 1, the pattern is outputted one bit at a time, starting at
+// bit 127. After bit 0, the pattern loops back around to bit 127.
+
+// This module essentially walks through all 128 bits of the pattern buffer at
+// a programmable rate and pushs the current bit on the IO pin.
+
+// The rate of bits per second is calculated as follows:
+// rate = 4000 x 2^((pitch - 64) / 48) bits per second
+
+`timescale 1ns / 1ps
+module audio (
+    input wire         clk,            // 100 MHz board clock
+    input wire         rst,            // silences the output and restarts the pattern
+    input wire         tone,           // sounds plays when this is 1
+    input wire [7:0]   audio_pitch,    // pitch register
+    input wire [128:0] audio_pattern,  // 16 bytes of a waveform
+    output reg         aud_pwm,        // open-drain pin
+    output reg         aud_sd          // 1 turns on the board's audio amplifier
+);
+endmodule
