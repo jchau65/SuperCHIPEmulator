@@ -8,7 +8,7 @@ pitch_size = 256
 bus_width = 32
 
 # for loop to generate the .mem file
-with open("base_2_exp.mem", "w") as f:
+with open("audio_phase_acc.mem", "w") as f:
     for i in range(pitch_size):
         rate = 4000 * pow(2, (i - 64) / 48)
         print("rate=" + str(rate))
