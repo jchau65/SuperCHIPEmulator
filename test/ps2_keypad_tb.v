@@ -323,6 +323,22 @@ module ps2_keypad_tb;
             release_key(code_for[k]);
             expect_state(16'h0000, k, "7 normal key release");
         end
+
+        // ------------ Test 8 - Short glitch ------------
+        $display("");
+        $display("------------------ TEST 8 - SHORT GLITCH ------------------");
+        for (k = 0; k < 16; k = k + 1) begin
+            #10_000;
+            ps2_clk = 1'b0; 
+            #30; 
+            ps2_clk = 1'b1;
+            #10_000;
+            press(code_for[k]);                             
+            expect_state(16'h0001 << k, k, "8 glitch filtered, next byte ok");
+            release_key(code_for[k]);
+        end
+
+        
         
         // finish line
         $finish;
