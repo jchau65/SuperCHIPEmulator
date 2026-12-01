@@ -40,6 +40,14 @@ module audio #(
     reg carry;
 
     always @(posedge clk) begin
-        {carry, acc} <= acc + pitch_rom[pitch];
+        if (rst) begin
+            acc <= 0;
+            carry <= 1'b0;
+        end else if (tone == 1'b0) {carry, acc} <= acc + pitch_rom[pitch]; // stops accumulator when tone = 0
     end
+
+    // ------------ Pattern stepper -----------
+    reg [6:0] counter = 7'd127;
+    
+
 endmodule
