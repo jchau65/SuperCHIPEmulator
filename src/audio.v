@@ -40,7 +40,7 @@ module audio #(
     reg cawrry;
 
     always @(posedge clk) begin
-        if (rst) begin
+        if (rst || !tone) begin
             acc <= 0;
             carry <= 1'b0;
         end else if (tone == 1'b0) {carry, acc} <= acc + pitch_rom[pitch]; // stops accumulator when tone = 0
@@ -49,7 +49,7 @@ module audio #(
     // ------------ Pattern stepper -----------
     reg [6:0] counter = 7'd127;
     always @(posedge clk) begin
-        if (rst) begin
+        if (rst || !tone) begin
             counter <= 7'd127;
         end else if (carry) begin
 
