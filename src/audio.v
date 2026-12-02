@@ -48,17 +48,19 @@ module audio #(
 
     // ------------ Pattern stepper -----------
     reg [6:0] counter = 7'd127;
-    reg aud_sync;
+    reg aud_bit;
     always @(posedge clk) begin
-        if (rst) begin
+        if (rst || !tone) begin
             counter <= 7'd127;
+            aud_bit <= 1'b0;
         end else if (carry) begin
-            aud_sync = (tone) ? audio_pattern[index] : 0;
-            if (aud_sync) begin
-            
-            end
+            counter <= counter - 1;
         end
+
+        aud_bit <= (tone) ? audio_pattern[counter] : 1'b0;
     end
-    
+
+    assign aud_pwm = aud_bit ? 1'bz : 1'b0; 
+    assign aud_sd = 1'b1;
 
 endmodule
