@@ -17,16 +17,16 @@
 
 `timescale 1ns / 1ps
 module audio #(
-    parameter ACC_BITS = 32,    // number of bits in phase accumulator
+    parameter ACC_BITS = 32    // number of bits in phase accumulator
 )
 (
     input wire         clk,            // 100 MHz board clock
     input wire         rst,            // silences the output and restarts the pattern
     input wire         tone,           // sounds plays when this is 1
     input wire [7:0]   audio_pitch,    // pitch register
-    input wire [128:0] audio_pattern,  // 16 bytes of a waveform
-    output reg         aud_pwm,        // open-drain pin
-    output reg         aud_sd          // 1 turns on the board's audio amplifier
+    input wire [127:0] audio_pattern,  // 16 bytes of a waveform
+    output             aud_pwm,        // open-drain pin
+    output             aud_sd          // 1 turns on the board's audio amplifier
 );
 
     // we need to make the formula for rate, but 2^x isn't computable in hardware directly
@@ -40,10 +40,10 @@ module audio #(
     reg carry;
 
     always @(posedge clk) begin
-        if (rst) begin
+        if (rst || !tone) begin
             acc <= 0;
-            carry <= 1'b0;
-        end else if (tone == 1'b0) {carry, acc} <= acc + pitch_rom[pitch]; // stops accumulator when tone = 0
+            carry <= 1'b0; // clears accumulator when tone = 0
+        end else {carry, acc} <= acc + pitch_rom[audio_pitch]; 
     end
 
     // ------------ Pattern stepper -----------
@@ -52,12 +52,13 @@ module audio #(
     always @(posedge clk) begin
         if (rst || !tone) begin
             counter <= 7'd127;
-            aud_bit <= 1'b0;
         end else if (carry) begin
             counter <= counter - 1;
         end
 
-        aud_bit <= (tone) ? audio_pattern[counter] : 1'b0;
+        // gives aud_bit it's own if else otehrwise last assignment would "win" 
+        if (rst) aud_bit <= 1'b0;
+        else     aud_bit <= tone ? audio_pattern[counter] : 1'b0;
     end
 
     assign aud_pwm = aud_bit ? 1'bz : 1'b0; 
