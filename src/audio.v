@@ -37,7 +37,7 @@ module audio #(
 
     // ------------ Phase accumulator ------------
     reg [ACC_BITS - 1:0] acc;
-    reg carry;
+    reg cawrry;
 
     always @(posedge clk) begin
         if (rst) begin
@@ -48,6 +48,13 @@ module audio #(
 
     // ------------ Pattern stepper -----------
     reg [6:0] counter = 7'd127;
+    always @(posedge clk) begin
+        if (rst) begin
+            counter <= 7'd127;
+        end else if (carry) begin
+
+        end
+    end
     
 
 endmodule
