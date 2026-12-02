@@ -3,6 +3,25 @@ module audio_tb();
     reg clk = 1'b0;
     reg rst = 1'b1;
     reg tone = 1'b1;
-    reg [7:0]
+    reg [7:0] audio_pitch;
     reg [127:0] audio_pattern;
+    wire aud_pwm;
+    wire aud_sd;
+
+    audio dut (
+        .clk(clk),
+        .rst(rst),
+        .tone(tone),
+        .audio_pitch(audio_pitch),
+        .audio_pattern(audio_pattern),
+        .aud_pwm(aud_pwm),
+        .aud_sd(aud_sd)
+    );
+
+    always #5 clk = ~ clk; // 100 MHz
+
+    integer errors = 0;
+    integer checks = 0;
+
+    // helper function to check 
 endmodule 
