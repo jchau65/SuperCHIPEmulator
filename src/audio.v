@@ -37,10 +37,10 @@ module audio #(
 
     // ------------ Phase accumulator ------------
     reg [ACC_BITS - 1:0] acc;
-    reg cawrry;
+    reg carry;
 
     always @(posedge clk) begin
-        if (rst || !tone) begin
+        if (rst) begin
             acc <= 0;
             carry <= 1'b0;
         end else if (tone == 1'b0) {carry, acc} <= acc + pitch_rom[pitch]; // stops accumulator when tone = 0
@@ -48,11 +48,15 @@ module audio #(
 
     // ------------ Pattern stepper -----------
     reg [6:0] counter = 7'd127;
+    reg aud_sync;
     always @(posedge clk) begin
-        if (rst || !tone) begin
+        if (rst) begin
             counter <= 7'd127;
         end else if (carry) begin
-
+            aud_sync = (tone) ? audio_pattern[index] : 0;
+            if (aud_sync) begin
+            
+            end
         end
     end
     
