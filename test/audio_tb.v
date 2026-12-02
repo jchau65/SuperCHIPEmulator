@@ -23,5 +23,17 @@ module audio_tb();
     integer errors = 0;
     integer checks = 0;
 
-    // helper function to check 
+    // helper function to check stuff so I don't lose my mind writing if statements
+    task expect_state;
+        input exp_pwm;
+        input exp_sd;
+        input exp_counter;
+        input [8*40-1:0] what;
+        begin
+            checks = checks + 1;
+            if () begin
+
+            end
+        end
+    endtask
 endmodule 
