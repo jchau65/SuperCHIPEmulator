@@ -56,6 +56,7 @@ module audio_tb();
         repeat (10) @(posedge clk);
         rst = 1'b1;
         expect_state(1'b0, 1'b1, 8'd127, 0, "1 test reset");
+        rst = 1'b0;
 
         // ------------ Test 2 - ROM file integrity ------------
         $display("");
@@ -71,6 +72,14 @@ module audio_tb();
             end
             checks = checks + 1;
         end
+
+        // ----------- Test 3 - Bit timing ------------
+        $display("");
+        $display("------------------ TEST 3 - BIT TIMING ------------------");
+        audio_pitch <= 8'h40; //64
+        tone = 1'b1;
+
+
 
         // Final result display
         $display("");
