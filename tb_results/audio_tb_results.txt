@@ -259,4 +259,6 @@ ROM ok   entry 252, actual=002796c6 (exp 002796c6)
 ROM ok   entry 253, actual=00282a30 (exp 00282a30)
 ROM ok   entry 254, actual=0028bfbf (exp 0028bfbf)
 ROM ok   entry 255, actual=0029577a (exp 0029577a)
-test/audio_tb.v:76: $finish called at 95000 (1ps)
+----------------------------------------------------------------------------------------------
+PASS: audio - 257 checks
+test/audio_tb.v:83: $finish called at 95000 (1ps)

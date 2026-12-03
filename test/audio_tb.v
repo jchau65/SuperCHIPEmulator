@@ -73,6 +73,7 @@ module audio_tb();
         end
 
         // Final result display
+        $display("");
         $display("----------------------------------------------------------------------------------------------");
         if (errors == 0)
             $display("PASS: audio - %0d checks", checks);
