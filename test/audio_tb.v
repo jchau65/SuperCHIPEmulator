@@ -43,8 +43,42 @@ module audio_tb();
         end
     endtask
 
+    // timing helper - wait n clock edges and then step 1ns
+    // so we avoid race conditions
+    task tick;
+        input integer n;
+        begin  
+            repeat (n) @(posedge clk);
+            #1;
+        end
+    endtask
+
+    // another timing helper - wait until the next bit is on the output pin
+    // carry rises -> counter steps next edge -> aud_bit updates the edge after that
+    task next_bit;
+        begin
+            @(posedge dut.carry);
+            tick(5);
+        end
+    endtask
+
+    // helper to restart beeping sequence
+    task restart_beep;
+        input[7:0] p; // for pitch
+        input [127:0] pat; // for pattern
+        begin
+            tick(1);
+            tone = 1'b0;
+            tick(3);
+            audio_pitch = p;
+            audio_pattern = pat;
+            tone = 1'b1;
+            t_start = $time;
+        end
+    endtask
+
     // ------------ Test Sequence ------------
-    integer k;
+    integer k, i;
     real rate;
     integer expected_pitch_rom;
     initial begin
