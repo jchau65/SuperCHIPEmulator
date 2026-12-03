@@ -27,13 +27,14 @@ module audio_tb();
     task expect_state;
         input exp_pwm;
         input exp_sd;
-        input exp_counter;
+        input [7:0] exp_counter; // need 8 bits so I can introduce a don't care into this
         input [8*40-1:0] what;
         begin
             checks = checks + 1;
-            if () begin
-
-            end
+            if (aud_pwm !== exp_pwm || (exp_counter != 8'hFF && dut.counter !== exp_counter[6:0]) || aud_sd !== exp_sd) begin
+                errors = errors + 1;
+                $display("FAIL [%0s] pwm=%b (exp %b) counter=%0d (exp %0d) sd=%b (exp %b)", what, aud_pwm, exp_pwm, dut.counter, exp_counter, aud_sd, exp_sd);
+            end else $display("ok   [%0s] pwm=%b (exp %b) counter=%0d (exp %0d) sd=%b (exp %b)", what, aud_pwm, exp_pwm, dut.counter, exp_counter, aud_sd, exp_sd);
         end
     endtask
 endmodule 
