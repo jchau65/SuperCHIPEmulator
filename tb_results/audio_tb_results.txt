@@ -1,0 +1,4 @@
+VCD info: dumpfile audio_tb.vcd opened for output.
+------------------ TEST 1 - RESET ------------------
+ok   [1 test reset] pwm=0 (exp 0) counter=127 (exp 127) sd=1 (exp 1) acc=0 (exp 0)
+test/audio_tb.v:59: $finish called at 95000 (1ps)
