@@ -43,6 +43,58 @@ module audio_tb();
         end
     endtask
 
+    // generic pass/fail for checks that aren't about the pin state
+    task check;
+        input cond;
+        input [8*48-1:0] what;
+        begin  
+            checks = checks + 1;
+            if (!cond) begin
+                errors = errors + 1;
+                $display("FAIL [%0s]", what);
+            end else $display("ok  [%0s]", what);
+        end
+    endtask
+
+    // measure n gaps between carry pulses at pitch p
+    // - every gap must be lo or hi clock cycles
+    // - the average must be within 0.1 cycles of exp_avg
+    task measure_pitch;
+        input [7:0] p;
+        input integer n;
+        input integer lo, hi;
+        input real exp_avg;
+        output real avg;
+        integer j, gap, total, bad_gaps;
+        time prev;
+        begin
+            restart_beep(p, 128'h0);
+            @(posedge dut.carry);
+            prev = $time;
+            total = 0;
+            bad_gaps = 0;
+            for (j = 0; j < n; j = j + 1) begin
+                @(posedge dut.carry);
+                gap = ($time - prev) / 10; // ns -> clock cycles
+                prev = $time;
+                total = total + gap;
+                if (gap < lo || gap > hi) begin
+                    bad_gaps = bad_gaps + 1;
+                    if (bad_gaps <= 5)
+                        $display("     pitch %0d gap %0d = %0d cycles (exp %0d-%0d)", p, j, gap, lo, hi);
+                end
+            end
+
+            avg = total / (n * 1.0);
+            $display("     pitch %0d: average %f cycles/bit over %0d bits (exp %f)", p, avg, n, exp_avg);
+            check(bad_gaps == 0, "every gap in range");
+
+            // no abs() function exists for reals in Verilog, so check both directions
+            check(avg - exp_avg < 0.1 && exp_avg - avg < 0.1, "average within 0.1 cycles");
+        end
+    endtask
+                
+
     // timing helper - wait n clock edges and then step 1ns
     // so we avoid race conditions
     task tick;
