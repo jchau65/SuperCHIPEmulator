@@ -45,6 +45,8 @@ module audio_tb();
 
     // ------------ Test Sequence ------------
     integer k;
+    real rate;
+    integer expected_pitch_rom;
     initial begin
         $dumpfile("audio_tb.vcd");
         $dumpvars(0, audio_tb);
@@ -55,7 +57,27 @@ module audio_tb();
         rst = 1'b1;
         expect_state(1'b0, 1'b1, 8'd127, 0, "1 test reset");
 
-        // ------------ Test 2 - 
+        // ------------ Test 2 - ROM file integrity ------------
+        $display("");
+        $display("------------------ TEST 2 - ROM FILE INTEGRITY ------------------");
+        for (k = 0; k < 256; k = k + 1) begin
+            rate = 4000.0 * $pow(2, (k - 64) / 48.0);
+            expected_pitch_rom = $rtoi(rate * 4294967296.0 / 100e6 + 0.5); // wrote out 2^32 as a real because it won't fit in an integer :(
+            if (dut.pitch_rom[k] !== expected_pitch_rom) begin
+                errors = errors + 1;
+                $display("ROM FAIL entry %0d, actual=%h (exp %h)", k, dut.pitch_rom[k], expected_pitch_rom);
+            end else begin
+                $display("ROM ok   entry %0d, actual=%h (exp %h)", k, dut.pitch_rom[k], expected_pitch_rom);
+            end
+            checks = checks + 1;
+        end
+
+        // Final result display
+        $display("----------------------------------------------------------------------------------------------");
+        if (errors == 0)
+            $display("PASS: audio - %0d checks", checks);
+        else
+            $display("FAIL: audio - %0d of %0d checks failed", errors, checks);
 
         // stops the simulation
         $finish;
