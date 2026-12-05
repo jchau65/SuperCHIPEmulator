@@ -14,7 +14,7 @@
           lz4 zlib
         ];
         nativeBuildInputs = with pkgs; [
-          verilator gnumake python3 pkg-config
+          verilator gnumake python3 pkg-config just
         ];
       };
     };
