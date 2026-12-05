@@ -100,26 +100,23 @@ module runner;
     {reset, sys_reset} = 2'b00;
   endtask
 
-  // main loop:
-  // report_cpu_inputs -> step_cpu_fsm -> report_cpu_updates -> step_external -> repeat
-
-  // report changes in inputs to the CPU
-  task report_cpu_inputs;
-    $display("+cpu_inputs tick_fsm=%h tick_en_instr=%h tick_en_60hz=%h reset=%h sys_reset=%h keeb=%h keeb_last=%h rand_src=%h mem_read_data=%h gfx_busy=%h gfx_collision=%h", tick_fsm, tick_en_instr, tick_en_60hz, reset, sys_reset, keeb, keeb_last, rand_src, mem_read_data, gfx_busy, gfx_collision);
-  endtask
-
-  // update the CPU FSM
-  task step_cpu_fsm;
-    if (dbg_cycle_done)
+  task update_clocks;
+    if (dbg_cycle_done) begin
+      $display("+tick_en_instr");
       #1 tick_en_instr = 1'b1;
+    end
 
     if (tmtick_counter >= INSTRS_PER_TMTICK) begin
+      $display("+tick_en_timers");
       tick_en_60hz = 1'b1;
       #1 tmtick_counter = 0;
     end else
       #1 tmtick_counter = tmtick_counter + 1;
+  endtask
 
-    tick();
+  // report changes in inputs to the CPU
+  task report_cpu_inputs;
+    $display("+cpu_inputs tick_fsm=%h tick_en_instr=%h tick_en_60hz=%h reset=%h sys_reset=%h keeb=%h keeb_last=%h rand_src=%h mem_read_data=%h gfx_busy=%h gfx_collision=%h", tick_fsm, tick_en_instr, tick_en_60hz, reset, sys_reset, keeb, keeb_last, rand_src, mem_read_data, gfx_busy, gfx_collision);
   endtask
 
   // report outputs from the CPU
@@ -158,8 +155,20 @@ module runner;
     $display("--- resetting");
     reset_cpu();
 
+    $display("+reset");
+
     report_cpu_inputs();
     report_cpu_updates();
+
+    while (!halted) begin
+      $display("--- cycle");
+      update_clocks();
+      report_cpu_inputs();
+      $display("+clock_fsm");
+      tick();
+      report_cpu_updates();
+      step_external();
+    end
 
     #10 $finish;
   end
