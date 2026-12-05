@@ -87,7 +87,12 @@ module runner;
   localparam INSTRS_PER_TMTICK = 20; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
   integer tmtick_counter = 0;
 
+  localparam TICKS_FOR_GPU = 5; // max # of cycles to wait for (ish) for a gpu op. actual # is randomized
+  integer gpu_wait = 0;
+
   reg [7:0]mem[0:'hFFFE];
+
+  reg gmem[0:8192-1][0:1];
 
   task tick;
     #1 tick_fsm = 1'b1;
@@ -133,8 +138,136 @@ module runner;
     rand_src = $urandom()[7:0];
   endtask
 
+  integer zl = 0;
+  integer za = 0;
+  integer zb = 0;
+  reg [15:0]zi = 0;
+  integer target = 0;
+  reg source;
+  integer row_size = 0;
+  integer col_size = 0;
+
   // update everything in the "supporting hardware" for the CPU
   task step_external;
+    // update rand
+    rand_src = $urandom()[7:0];
+
+    // update mem
+    if (mem_write_en) begin
+      mem[mem_addr] = mem_write_data;
+    end
+    mem_read_data = mem[mem_addr];
+
+    // update gfx
+    if (gpu_wait != 0)
+      gpu_wait = gpu_wait - 1;
+    else if (gfx_start) begin
+      gpu_wait = $urandom_range(1, TICKS_FOR_GPU);
+      gfx_busy = 1'b1;
+    end
+
+    row_size = hires ? 128 : 64;
+    col_size = hires ? 64  : 32;
+
+    if (gpu_wait == 1) begin
+      // process GPU updates
+      case (gfx_cmd)
+        // 0 → CLEAR
+        // TODO (CHECK) XO-CHIP also clears the screen when switching between lo-res and hi-res.
+        3'd0: begin
+          for (zl=0;zl<2;zl=zl+1)
+            for (za=0;za<8192;za=za+1) begin
+              gmem[zl][za] = 1'b0;
+            end
+        end
+        // 1 → DRAW
+        3'd1: begin
+          gfx_collision = 1'b0;
+          zi = gfx_i;
+          for (zl=0;zl<2;zl=zl+1) begin
+            if (~gfx_plane[zl])
+              continue;
+            if (gfx_n == 0) begin
+                // draw a SuperChip 16x16 sprite
+                for (za=0; za<16; za=za+1) begin
+                    for (zb=0; zb<16; zb=zb+1) begin
+                        target = (({24'd0, gfx_x} + zb) % row_size) + (({24'd0, gfx_y} + za) % col_size) * row_size;
+                        source = ((mem[{16'd0, zi} + (za * 2) + (zb > 7)] >> (7 - (zb % 8))) & 1) != 0;
+                        gfx_collision = gfx_collision | (source & gmem[zl][target]);
+                        gmem[zl][target] = gmem[zl][target] ^ source;
+                    end
+                end
+                zi = zi + 32;
+            end else begin
+                // draw a Chip8 8xN sprite
+                for (za=0;za<gfx_n;za=za+1) begin
+                    for (zb=0;zb<8;zb=zb+1) begin
+                        target = (({24'd0, gfx_x} + zb) % row_size) + (({24'd0, gfx_y} + za) % col_size) * row_size;
+                        source = ((mem[{16'd0, zi} + za] >> (7 - zb)) & 1) != 0;
+                        gfx_collision = gfx_collision | (source & gmem[zl][target]);
+                        gmem[zl][target] = gmem[zl][target] ^ source;
+                    end
+                end
+                zi = zi + {12'd0, gfx_n};
+            end
+          end
+        end
+        // 2 → SCROLL DOWN
+        3'd2: begin
+          // scroll down n pixels
+          for (zl=0;zl<2;zl=zl+1) begin
+            if (~gfx_plane[zl])
+              continue;
+            for (za=8191;za>=0;za=za-1)
+              gmem[zl][za] = (za >= row_size * gfx_n) && gmem[zl][za - (row_size * gfx_n)];
+          end
+        end
+        // 3 → SCROLL RIGHT
+        3'd3: begin
+          // scroll right 4 pixels
+          for (zl=0;zl<2;zl=zl+1) begin
+            if (~gfx_plane[zl])
+              continue;
+            for (za=0;za<2;za=za+row_size)
+              for (zb=row_size-1;zb>=0;zb=zb-1)
+                gmem[zl][za + zb] = (zb > 3) && gmem[zl][za + zb - 4];
+          end
+        end
+        // 4 → SCROLL LEFT
+        3'd4: begin
+          // scroll left 4 pixels
+          for (zl=0;zl<2;zl=zl+1) begin
+            if (~gfx_plane[zl])
+              continue;
+            for (za=0;za<2;za=za+row_size)
+              for (zb=row_size-1;zb>=0;zb=zb-1)
+                gmem[zl][za + zb] = (zb < row_size - 4) && gmem[zl][za + zb + 4];
+          end
+        end
+        // 5 → SCROLL UP (XO-CHIP only)
+        3'd5: begin
+          // scroll up n pixels
+          for (zl=0;zl<2;zl=zl+1) begin
+            if (~gfx_plane[zl])
+              continue;
+            for (za=0;za<8192;za=za+1)
+              gmem[zl][za] = (za < 8192 - (row_size * gfx_n)) && gmem[zl][za + (row_size * gfx_n)];
+          end
+        end
+        default;
+      endcase
+      gfx_busy = 1'b0;
+    end
+
+    // wire       gfx_start;
+    // wire  [2:0]gfx_cmd;
+    // wire  [7:0]gfx_x,gfx_y;
+    // wire  [3:0]gfx_n;
+    // wire [15:0]gfx_i;
+    // wire  [1:0]gfx_plane;
+    // wire       hires;
+    // reg        gfx_busy      = 1'b0;
+    // reg        gfx_collision = 1'b0;
   endtask
 
   integer z = 0;
@@ -142,6 +275,11 @@ module runner;
   reg [7:0]in;
   initial begin
     $display("--- loading memory");
+
+    for (zl=0;zl<2;zl=zl+1)
+      for (za=0;za<8192;za=za+1) begin
+        gmem[zl][za] = 1'b0;
+      end
 
     for (z=0;z<'h50;z=z+1)
       mem[z] = small_font[z];
