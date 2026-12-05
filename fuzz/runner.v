@@ -81,6 +81,9 @@ module runner;
 
   CPU cpu(.tick_fsm, .tick_en_instr, .tick_en_60hz, .reset, .sys_reset, .keeb, .keeb_last, .rand_src, .tone, .mem_addr, .mem_read_data, .mem_write_data, .mem_write_en, .gfx_start, .gfx_cmd, .gfx_x, .gfx_y, .gfx_n, .gfx_i, .gfx_plane, .hires, .gfx_busy, .gfx_collision, .audio_pitch, .audio_pattern, .dbg_pc, .dbg_opcode, .halted, .bad_opcode, .dbg_cycle_done);
 
+  localparam MAX_NUM_TICKS = 100;
+  integer tick_count = 0;
+
   localparam INSTRS_PER_TMTICK = 20; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
   integer tmtick_counter = 0;
 
@@ -89,8 +92,9 @@ module runner;
   task tick;
     #1 tick_fsm = 1'b1;
     #1 tick_fsm = 1'b0;
-    #1 tick_en_instr = 1'b0;
-    #1 tick_en_60hz = 1'b0;
+    tick_count = tick_count + 1;
+    tick_en_instr = 1'b0;
+    tick_en_60hz = 1'b0;
   endtask
 
   // reset the CPU
@@ -167,7 +171,7 @@ module runner;
     report_cpu_inputs();
     report_cpu_updates();
 
-    while (!halted) begin
+    while (!halted && (tick_count < MAX_NUM_TICKS)) begin
       $display("--- cycle");
       update_clocks();
       report_cpu_inputs();
