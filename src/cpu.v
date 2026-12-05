@@ -348,7 +348,7 @@ module CPU(
     halted     <= 1'b0;
     bad_opcode <= 1'b0;
 
-    pc <= 11'h0200;
+    pc <= 11'h0100; // 12'h200 with LSB dropped
     i  <= 16'h0000;
 
     stack_pp <= 1'b0;

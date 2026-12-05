@@ -1,3 +1,3 @@
 fuzzer-build:
-    verilator --binary --main --debug --top-module runner src/cpu* fuzz/runner.v -Mdir sim/
+    verilator --binary --main --top-module runner src/cpu* fuzz/runner.v -Mdir sim/
     

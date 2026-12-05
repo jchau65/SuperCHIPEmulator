@@ -105,7 +105,7 @@ module runner;
 
   // report changes in inputs to the CPU
   task report_cpu_inputs;
-    $display("+cpu_inputs tick_fsm=%x tick_en_instr=%x tick_en_60hz=%x reset=%x sys_reset=%x keeb=%x keeb_last=%x rand_src=%x mem_read_data=%x gfx_busy=%x gfx_collision=%x", tick_fsm, tick_en_instr, tick_en_60hz, reset, sys_reset, keeb, keeb_last, rand_src, mem_read_data, gfx_busy, gfx_collision);
+    $display("+cpu_inputs tick_fsm=%h tick_en_instr=%h tick_en_60hz=%h reset=%h sys_reset=%h keeb=%h keeb_last=%h rand_src=%h mem_read_data=%h gfx_busy=%h gfx_collision=%h", tick_fsm, tick_en_instr, tick_en_60hz, reset, sys_reset, keeb, keeb_last, rand_src, mem_read_data, gfx_busy, gfx_collision);
   endtask
 
   // update the CPU FSM
@@ -124,7 +124,7 @@ module runner;
 
   // report outputs from the CPU
   task report_cpu_updates;
-    $display("+cpu_updates tone=%x mem_addr=%x mem_write_data=%x mem_write_en=%x gfx_start=%x gfx_cmd=%x gfx_x=%x gfx_y=%x gfx_n=%x gfx_i=%x gfx_plane=%x hires=%x audio_pitch=%x audio_pattern=%s dbg_pc=%x dbg_opcode=%x halted=%x bad_opcode=%x dbg_cycle_done=%x", tone, mem_addr, mem_write_data, mem_write_en, gfx_start, gfx_cmd, gfx_x, gfx_y, gfx_n, gfx_i, gfx_plane, hires, audio_pitch, audio_pattern, dbg_pc, dbg_opcode, halted, bad_opcode, dbg_cycle_done);
+    $display("+cpu_updates tone=%h mem_addr=%h mem_write_data=%h mem_write_en=%h gfx_start=%h gfx_cmd=%h gfx_x=%h gfx_y=%h gfx_n=%h gfx_i=%h gfx_plane=%h hires=%h audio_pitch=%h dbg_pc=%h dbg_opcode=%h halted=%h bad_opcode=%h dbg_cycle_done=%h", tone, mem_addr, mem_write_data, mem_write_en, gfx_start, gfx_cmd, gfx_x, gfx_y, gfx_n, gfx_i, gfx_plane, hires, audio_pitch, dbg_pc, dbg_opcode, halted, bad_opcode, dbg_cycle_done);
   endtask
 
   // update everything in the "supporting hardware" for the CPU
@@ -157,6 +157,9 @@ module runner;
 
     $display("--- resetting");
     reset_cpu();
+
+    report_cpu_inputs();
+    report_cpu_updates();
 
     #10 $finish;
   end
