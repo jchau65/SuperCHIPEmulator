@@ -47,8 +47,9 @@ module runner;
   reg        reset         = 1'b0;
   reg        sys_reset     = 1'b0;
 
+  // keyboard not in use for now
   reg  [15:0]keeb      = 16'h0000;
-  reg   [3:0]keeb_last =  4'bxxxx;
+  reg   [3:0]keeb_last =  4'b0000;
 
   reg   [7:0]rand_src = 8'h00;
 
@@ -124,6 +125,10 @@ module runner;
     $display("+cpu_updates tone=%h mem_addr=%h mem_write_data=%h mem_write_en=%h gfx_start=%h gfx_cmd=%h gfx_x=%h gfx_y=%h gfx_n=%h gfx_i=%h gfx_plane=%h hires=%h audio_pitch=%h dbg_pc=%h dbg_opcode=%h halted=%h bad_opcode=%h dbg_cycle_done=%h", tone, mem_addr, mem_write_data, mem_write_en, gfx_start, gfx_cmd, gfx_x, gfx_y, gfx_n, gfx_i, gfx_plane, hires, audio_pitch, dbg_pc, dbg_opcode, halted, bad_opcode, dbg_cycle_done);
   endtask
 
+  task init_external;
+    rand_src = $urandom()[7:0];
+  endtask
+
   // update everything in the "supporting hardware" for the CPU
   task step_external;
   endtask
@@ -153,9 +158,11 @@ module runner;
     $fclose(fd);
 
     $display("--- resetting");
-    reset_cpu();
 
+    reset_cpu();
     $display("+reset");
+
+    init_external();
 
     report_cpu_inputs();
     report_cpu_updates();
