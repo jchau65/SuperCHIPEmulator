@@ -139,7 +139,16 @@ module audio_tb();
         end
     end
 
-    
+    // watchdog -- a lot of tests involve waiting, so this test makes sure that after 200 ms the testbench will end
+    integer test_num = 0;
+    initial begin
+        #200_000_000;
+        $display("");
+        $display("FAIL: audio - TIMEOUT during test %0d (a wait never finished:", test_num);
+        $display("      carry never pulsed, or aud_pwm never reached the expected level)");
+        $display("      %0d of %0d checks had already failed before the timeout", errors, checks);
+        $finish;
+    end
 
     // ------------ Test Sequence ------------
     integer k, i;
@@ -147,14 +156,21 @@ module audio_tb();
     integer expected_pitch_rom;
     initial begin
         $dumpfile("audio_tb.vcd");
-        $dumpvars(0, audio_tb);
+        $dumpvars(0, aud_pwm, tone, rst, audio_pitch, dut.counter, dut.carry);
 
         // ------------ Test 1 - Reset ------------
+        $display("");
+        test_num = 1;
         $display("------------------ TEST 1 - RESET ------------------");
-        repeat (10) @(posedge clk);
+        audio_pattern = {128{1'b1}};
+        tone = 1'b1;
         rst = 1'b1;
-        expect_state(1'b0, 1'b1, 8'd127, 0, "1 test reset");
+        tick(5);
+        expect_state(1'b0, 1'b1, 7'd127, 0, "1 silent while rst=1 even with tone=1");
         rst = 1'b0;
+        tone = 1'b0;
+        tick(3);
+        expect_state(1'b0, 1'b1, 7'd127, 0, "1 silent after reset, tone=0");
 
         // ------------ Test 2 - ROM file integrity ------------
         $display("");
