@@ -286,7 +286,10 @@ ok   [4 +48 pitch = exactly one octave]
 ------------------ TEST 5 - BIT ORDER + WRAPAROUND ------------------
 ok   [5a period 1 plays bit 127] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=13546850 (exp 8589934591)
 ok   [5a period 2-128 silent, counter 126 -> 0]
+ok   [5a period 129 wrapped back to 127] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=15999662 (exp 8589934591)
+ok   [5b period 1-127 silent]
+ok   [5b period 128 plays bit 0] pwm=z (exp z) counter=0 (exp 0) sd=1 (exp 1) acc=13906138 (exp 8589934591)
 
 ----------------------------------------------------------------------------------------------
-PASS: audio - 271 checks
-test/audio_tb.v:235: $finish called at 66804196000 (1ps)
+PASS: audio - 274 checks
+test/audio_tb.v:248: $finish called at 68833386000 (1ps)

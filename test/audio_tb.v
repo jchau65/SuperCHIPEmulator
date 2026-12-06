@@ -222,6 +222,19 @@ module audio_tb();
             if(aud_pwm !== 1'b0 || dut.counter !== (128 - i)) bad = bad + 1;
         end
         check(bad == 0, "5a period 2-128 silent, counter 126 -> 0");
+        next_bit;
+        expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "5a period 129 wrapped back to 127");
+        // only bit 0 set: Z only in period 128
+        restart_beep(8'd255, {127'b0, 1'b1});
+        tick(5);
+        bad = (aud_pwm !== 1'b0);
+        for (i = 2; i <= 127; i = i + 1) begin
+            next_bit;
+            if(aud_pwm !== 1'b0) bad = bad +1;
+        end
+        check(bad == 0, "5b period 1-127 silent");
+        next_bit;
+        expect_state(1'bz, 1'b1, 7'd0, ANY_ACC, "5b period 128 plays bit 0");
 
         // Final result display
         $display("");
