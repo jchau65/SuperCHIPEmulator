@@ -28,6 +28,7 @@ module audio_tb();
     localparam ANY_ACC = 33'b111111111111111111111111111111111;
 
     // helper function to check stuff so I don't lose my mind writing if statements
+    // compares pwm pin, amp enable, internal counter (optional), accumulator (optional)
     task expect_state;
         input exp_pwm;
         input exp_sd;
@@ -43,7 +44,7 @@ module audio_tb();
         end
     endtask
 
-    // generic pass/fail for checks that aren't about the pin state
+    // generic pass/fail for checks that aren't about the pin state and can be for any conditional
     task check;
         input cond;
         input [8*48-1:0] what;
@@ -59,6 +60,11 @@ module audio_tb();
     // measure n gaps between carry pulses at pitch p
     // - every gap must be lo or hi clock cycles
     // - the average must be within 0.1 cycles of exp_avg
+    // starts a fresh beep at pitch p
+    // waits for the first carry pulse and synces to it
+    // records the gap, in clock cycles, to each of the next n pulses using $time
+    // checks that every gap is lo or hi, and that the average is within 0.1 cycles of exp_avg
+    // returns the average through its output
     task measure_pitch;
         input [7:0] p;
         input integer n;
@@ -115,6 +121,9 @@ module audio_tb();
     endtask
 
     // helper to restart beeping sequence
+    // turns tone off for a few cycles, sets a new pitch and patten
+    // turns tone back on, saves the time in 't_start'
+    // tone = 0 clears the accumulator and resets the counter to 127
     time t_start;
     task restart_beep;
         input[7:0] p; // for pitch
@@ -131,6 +140,7 @@ module audio_tb();
     endtask
 
     // test 7 -- runs for the whole sim - open drain monitor
+    // pwm must be 0 or Z, so this makes sure that is always the case
     integer drive_violations = 0;
     always @(aud_pwm) begin
         if (aud_pwm === 1'b1 || (aud_pwm === 1'bx && !rst)) begin
@@ -143,7 +153,7 @@ module audio_tb();
     // watchdog -- a lot of tests involve waiting, so this test makes sure that after 200 ms the testbench will end
     integer test_num = 0;
     initial begin
-        #200_000_000;
+        #200_000_000; // change if needed
         $display("");
         $display("FAIL: audio - TIMEOUT during test %0d (a wait never finished:", test_num);
         $display("      carry never pulsed, or aud_pwm never reached the expected level)");
@@ -209,11 +219,13 @@ module audio_tb();
         check(avg64 / avg112 > 1.999 && avg64 / avg112 < 2.001, "4 +48 pitch = exactly one octave");
 
         // ----------- Test 5 - Bit order and wraparound ------------
+        // makes sure that the counter starts at 127 and counts down with wraparound
+        // makes sure the Z is only on bit 128, proving that bit 0 is played last
         $display("");
         test_num = 5;
         $display("------------------ TEST 5 - BIT ORDER + WRAPAROUND ------------------");
         //only bit 127 set: Z in period 1, 0 in periods 2-128, Z again in 129
-        restart_beep(8'd255, {1'b1, 127'b0});
+        restart_beep(8'd255, {1'b1, 127'b0}); // highest pitch so 129 bits take shorter
         tick(5);
         expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "5a period 1 plays bit 127");
         bad = 0;
