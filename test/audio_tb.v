@@ -129,6 +129,18 @@ module audio_tb();
         end
     endtask
 
+    // test 7 -- runs for the whole sim - open drain monitor
+    integer drive_violations = 0;
+    always @(aud_pwm) begin
+        if (aud_pwm === 1'b1 || (aud_pwm === 1'bx && !rst)) begin
+            drive_violations = drive_violations + 1;
+            if (drive_violations <= 5)
+                $display("VIOLATION at %0t ns: aud_pwm = %b", $time, aud_pwm);
+        end
+    end
+
+    
+
     // ------------ Test Sequence ------------
     integer k, i;
     real rate;
