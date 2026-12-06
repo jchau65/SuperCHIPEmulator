@@ -290,6 +290,16 @@ ok   [5a period 129 wrapped back to 127] pwm=z (exp z) counter=127 (exp 127) sd=
 ok   [5b period 1-127 silent]
 ok   [5b period 128 plays bit 0] pwm=z (exp z) counter=0 (exp 0) sd=1 (exp 1) acc=13906138 (exp 8589934591)
 
+------------------ TEST 6 - BYTE ORDER ------------------
+ok   [6 bit 1 of A5 (1)] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=13546850 (exp 8589934591)
+ok   [6 bit 2 of A5 (0)] pwm=0 (exp 0) counter=126 (exp 126) sd=1 (exp 1) acc=15640374 (exp 8589934591)
+ok   [6 bit 3 of A5 (1)] pwm=z (exp z) counter=125 (exp 125) sd=1 (exp 1) acc=15024528 (exp 8589934591)
+ok   [6 bit 4 of A5 (0)] pwm=0 (exp 0) counter=124 (exp 124) sd=1 (exp 1) acc=14408682 (exp 8589934591)
+ok   [6 bit 5 of A5 (0)] pwm=0 (exp 0) counter=123 (exp 123) sd=1 (exp 1) acc=13792836 (exp 8589934591)
+ok   [6 bit 6 of A5 (1)] pwm=z (exp z) counter=122 (exp 122) sd=1 (exp 1) acc=15886360 (exp 8589934591)
+ok   [6 bit 7 of A5 (0)] pwm=0 (exp 0) counter=121 (exp 121) sd=1 (exp 1) acc=15270514 (exp 8589934591)
+ok   [6 bit 8 of A5 (1)] pwm=z (exp z) counter=120 (exp 120) sd=1 (exp 1) acc=14654668 (exp 8589934591)
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 274 checks
-test/audio_tb.v:248: $finish called at 68833386000 (1ps)
+PASS: audio - 282 checks
+test/audio_tb.v:271: $finish called at 68944446000 (1ps)

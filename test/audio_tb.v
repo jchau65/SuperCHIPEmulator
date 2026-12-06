@@ -236,6 +236,29 @@ module audio_tb();
         next_bit;
         expect_state(1'bz, 1'b1, 7'd0, ANY_ACC, "5b period 128 plays bit 0");
 
+        // ------------ Test 6 - Byte order ------------
+        $display("");
+        test_num = 6;
+        $display("------------------ TEST 6 - BYTE ORDER ------------------");
+        // A5 = 1010_0101 -> Z 0 Z 0 0 Z 0 Z
+        restart_beep(8'd255, {8'hA5, 120'h0});
+        tick(5);
+        expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "6 bit 1 of A5 (1)");
+        next_bit; 
+        expect_state(1'b0, 1'b1, 7'd126, ANY_ACC, "6 bit 2 of A5 (0)");
+        next_bit; 
+        expect_state(1'bz, 1'b1, 7'd125, ANY_ACC, "6 bit 3 of A5 (1)");
+        next_bit; 
+        expect_state(1'b0, 1'b1, 7'd124, ANY_ACC, "6 bit 4 of A5 (0)");
+        next_bit; 
+        expect_state(1'b0, 1'b1, 7'd123, ANY_ACC, "6 bit 5 of A5 (0)");
+        next_bit; 
+        expect_state(1'bz, 1'b1, 7'd122, ANY_ACC, "6 bit 6 of A5 (1)");
+        next_bit; 
+        expect_state(1'b0, 1'b1, 7'd121, ANY_ACC, "6 bit 7 of A5 (0)");
+        next_bit; 
+        expect_state(1'bz, 1'b1, 7'd120, ANY_ACC, "6 bit 8 of A5 (1)");
+
         // Final result display
         $display("");
         $display("----------------------------------------------------------------------------------------------");
