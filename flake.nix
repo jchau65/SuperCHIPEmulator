@@ -10,8 +10,11 @@
     in
     {
       devShells.${system}.default = pkgs.mkShell {
+        buildInputs = with pkgs; [
+          lz4 zlib
+        ];
         nativeBuildInputs = with pkgs; [
-          verilator gnumake python3
+          verilator gnumake python3 pkg-config just
         ];
       };
     };

@@ -65,7 +65,9 @@ module CPU(
   // 1 after exiting. Forces the CPU to stop until reset.
   output reg halted,
   // Outputs a 1 if the CPU fetches a non-usable instruction. Forces the CPu to halt so the program counter and the opcode remain on the display, making debugging easier.
-  output reg bad_opcode // ❗ even if this is partially implemented, it wont catch everything and some invalid inputs will cause UB
+  output reg bad_opcode, // ❗ even if this is partially implemented, it wont catch everything and some invalid inputs will cause UB
+  // outputs 1 when waiting for the next tick_en_instr
+  output dbg_cycle_done
 );
   // --- RAM addressing ---
   // 0000-01FF: allocated for the "emulator". we shall use this for storing useful things
@@ -204,6 +206,7 @@ module CPU(
   // --- Debug Interface ---
   assign dbg_pc = pc16;
   assign dbg_opcode = opcode;
+  assign dbg_cycle_done = state == SREADHI;
 
   // --- Graphics ---
   wire [15:0]char_addr;
@@ -310,6 +313,7 @@ module CPU(
   endtask
 
   task skip_instr;
+    // TODO/FIXME known bug: this will fail to skip 0xF000 (LDI) instructions!
     jump_instr(pc + 11'd2);
   endtask
 
@@ -344,7 +348,7 @@ module CPU(
     halted     <= 1'b0;
     bad_opcode <= 1'b0;
 
-    pc <= 11'h0200;
+    pc <= 11'h0100; // 12'h200 with LSB dropped
     i  <= 16'h0000;
 
     stack_pp <= 1'b0;

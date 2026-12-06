@@ -1,5 +1,7 @@
 .vscode/
 sim
 *.vcd
+*.fst
 .envrc
 .direnv
+roms

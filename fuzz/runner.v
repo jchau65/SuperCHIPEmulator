@@ -3,6 +3,44 @@
 `timescale 1ns/1ps
 
 module runner;
+  localparam logic [7:0]small_font[0:'h4F] = {
+    8'hF0, 8'h90, 8'h90, 8'h90, 8'hF0, // 0
+    8'h20, 8'h60, 8'h20, 8'h20, 8'h70, // 1
+    8'hF0, 8'h10, 8'hF0, 8'h80, 8'hF0, // 2
+    8'hF0, 8'h10, 8'hF0, 8'h10, 8'hF0, // 3
+    8'h90, 8'h90, 8'hF0, 8'h10, 8'h10, // 4
+    8'hF0, 8'h80, 8'hF0, 8'h10, 8'hF0, // 5
+    8'hF0, 8'h80, 8'hF0, 8'h90, 8'hF0, // 6
+    8'hF0, 8'h10, 8'h20, 8'h40, 8'h40, // 7
+    8'hF0, 8'h90, 8'hF0, 8'h90, 8'hF0, // 8
+    8'hF0, 8'h90, 8'hF0, 8'h10, 8'hF0, // 9
+    8'hF0, 8'h90, 8'hF0, 8'h90, 8'h90, // A
+    8'hE0, 8'h90, 8'hE0, 8'h90, 8'hE0, // B
+    8'hF0, 8'h80, 8'h80, 8'h80, 8'hF0, // C
+    8'hE0, 8'h90, 8'h90, 8'h90, 8'hE0, // D
+    8'hF0, 8'h80, 8'hF0, 8'h80, 8'hF0, // E
+    8'hF0, 8'h80, 8'hF0, 8'h80, 8'h80  // F
+  };
+
+  localparam logic [7:0]large_font[0:'h9F] = {
+    8'hFF, 8'hFF, 8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hFF, 8'hFF, // 0
+    8'h18, 8'h78, 8'h78, 8'h18, 8'h18, 8'h18, 8'h18, 8'h18, 8'hFF, 8'hFF, // 1
+    8'hFF, 8'hFF, 8'h03, 8'h03, 8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hFF, 8'hFF, // 2
+    8'hFF, 8'hFF, 8'h03, 8'h03, 8'hFF, 8'hFF, 8'h03, 8'h03, 8'hFF, 8'hFF, // 3
+    8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hFF, 8'hFF, 8'h03, 8'h03, 8'h03, 8'h03, // 4
+    8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hFF, 8'hFF, 8'h03, 8'h03, 8'hFF, 8'hFF, // 5
+    8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hFF, 8'hFF, 8'hC3, 8'hC3, 8'hFF, 8'hFF, // 6
+    8'hFF, 8'hFF, 8'h03, 8'h03, 8'h06, 8'h0C, 8'h18, 8'h18, 8'h18, 8'h18, // 7
+    8'hFF, 8'hFF, 8'hC3, 8'hC3, 8'hFF, 8'hFF, 8'hC3, 8'hC3, 8'hFF, 8'hFF, // 8
+    8'hFF, 8'hFF, 8'hC3, 8'hC3, 8'hFF, 8'hFF, 8'h03, 8'h03, 8'hFF, 8'hFF, // 9
+    8'h7E, 8'hFF, 8'hC3, 8'hC3, 8'hC3, 8'hFF, 8'hFF, 8'hC3, 8'hC3, 8'hC3, // A
+    8'hFC, 8'hFC, 8'hC3, 8'hC3, 8'hFC, 8'hFC, 8'hC3, 8'hC3, 8'hFC, 8'hFC, // B
+    8'h3C, 8'hFF, 8'hC3, 8'hC0, 8'hC0, 8'hC0, 8'hC0, 8'hC3, 8'hFF, 8'h3C, // C
+    8'hFC, 8'hFE, 8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hC3, 8'hFE, 8'hFC, // D
+    8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hFF, 8'hFF, // E
+    8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hFF, 8'hFF, 8'hC0, 8'hC0, 8'hC0, 8'hC0  // F
+  };
+
   reg        tick_fsm      = 1'b0;
   reg        tick_en_instr = 1'b0;
   reg        tick_en_60hz  = 1'b0;
@@ -38,12 +76,91 @@ module runner;
   wire [15:0]dbg_opcode;
   wire       halted;
   wire       bad_opcode;
+  wire       dbg_cycle_done;
 
+  CPU cpu(.tick_fsm, .tick_en_instr, .tick_en_60hz, .reset, .sys_reset, .keeb, .keeb_last, .rand_src, .tone, .mem_addr, .mem_read_data, .mem_write_data, .mem_write_en, .gfx_start, .gfx_cmd, .gfx_x, .gfx_y, .gfx_n, .gfx_i, .gfx_plane, .hires, .gfx_busy, .gfx_collision, .audio_pitch, .audio_pattern, .dbg_pc, .dbg_opcode, .halted, .bad_opcode, .dbg_cycle_done);
 
-  CPU cpu(.tick_fsm, .tick_en_instr, .tick_en_60hz, .reset, .sys_reset, .keeb, .keeb_last, .rand_src, .tone, .mem_addr, .mem_read_data, .mem_write_data, .mem_write_en, .gfx_start, .gfx_cmd, .gfx_x, .gfx_y, .gfx_n, .gfx_i, .gfx_plane, .hires, .gfx_busy, .gfx_collision, .audio_pitch, .audio_pattern, .dbg_pc, .dbg_opcode, .halted, .bad_opcode);
+  localparam INSTRS_PER_TMTICK = 20; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
+  integer tmtick_counter = 0;
 
+  reg [7:0]mem[0:'hFFFE];
+
+  task tick;
+    #1 tick_fsm = 1'b1;
+    #1 tick_fsm = 1'b0;
+    #1 tick_en_instr = 1'b0;
+    #1 tick_en_60hz = 1'b0;
+  endtask
+
+  // reset the CPU
+  // make sure we give it enough cycles! (it should only need one rn)
+  task reset_cpu;
+    {reset, sys_reset} = 2'b11;
+    tick();
+    {reset, sys_reset} = 2'b00;
+  endtask
+
+  // main loop:
+  // report_cpu_inputs -> step_cpu_fsm -> report_cpu_updates -> step_external -> repeat
+
+  // report changes in inputs to the CPU
+  task report_cpu_inputs;
+    $display("+cpu_inputs tick_fsm=%h tick_en_instr=%h tick_en_60hz=%h reset=%h sys_reset=%h keeb=%h keeb_last=%h rand_src=%h mem_read_data=%h gfx_busy=%h gfx_collision=%h", tick_fsm, tick_en_instr, tick_en_60hz, reset, sys_reset, keeb, keeb_last, rand_src, mem_read_data, gfx_busy, gfx_collision);
+  endtask
+
+  // update the CPU FSM
+  task step_cpu_fsm;
+    if (dbg_cycle_done)
+      #1 tick_en_instr = 1'b1;
+
+    if (tmtick_counter >= INSTRS_PER_TMTICK) begin
+      tick_en_60hz = 1'b1;
+      #1 tmtick_counter = 0;
+    end else
+      #1 tmtick_counter = tmtick_counter + 1;
+
+    tick();
+  endtask
+
+  // report outputs from the CPU
+  task report_cpu_updates;
+    $display("+cpu_updates tone=%h mem_addr=%h mem_write_data=%h mem_write_en=%h gfx_start=%h gfx_cmd=%h gfx_x=%h gfx_y=%h gfx_n=%h gfx_i=%h gfx_plane=%h hires=%h audio_pitch=%h dbg_pc=%h dbg_opcode=%h halted=%h bad_opcode=%h dbg_cycle_done=%h", tone, mem_addr, mem_write_data, mem_write_en, gfx_start, gfx_cmd, gfx_x, gfx_y, gfx_n, gfx_i, gfx_plane, hires, audio_pitch, dbg_pc, dbg_opcode, halted, bad_opcode, dbg_cycle_done);
+  endtask
+
+  // update everything in the "supporting hardware" for the CPU
+  task step_external;
+  endtask
+
+  integer z = 0;
+  integer fd;
+  reg [7:0]in;
   initial begin
-    $dumpfile("run.vcd");
-    $dumpvars(2, runner);
+    $display("--- loading memory");
+
+    for (z=0;z<'h50;z=z+1)
+      mem[z] = small_font[z];
+
+    for (z='h50;z<'h50+'hA0;z=z+1)
+      mem[z] = large_font[z];
+
+    z = 'h200;
+    fd = $fopen("roms/3-corax+.ch8", "rb");
+    if (fd == 0) begin
+      $display("failed to load ROM, $fopen returned %d", fd);
+      $finish;
+    end
+    while (!$feof(fd)) begin
+      z = z + $fread(in, fd);
+      mem[z] = in;
+    end
+    $fclose(fd);
+
+    $display("--- resetting");
+    reset_cpu();
+
+    report_cpu_inputs();
+    report_cpu_updates();
+
+    #10 $finish;
   end
 endmodule
