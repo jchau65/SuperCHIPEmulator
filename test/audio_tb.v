@@ -115,6 +115,7 @@ module audio_tb();
     endtask
 
     // helper to restart beeping sequence
+    time t_start;
     task restart_beep;
         input[7:0] p; // for pitch
         input [127:0] pat; // for pattern
@@ -153,6 +154,7 @@ module audio_tb();
     // ------------ Test Sequence ------------
     integer k, i;
     real rate;
+    real avg64, avg112;
     integer expected_pitch_rom;
     initial begin
         $dumpfile("audio_tb.vcd");
@@ -174,6 +176,7 @@ module audio_tb();
 
         // ------------ Test 2 - ROM file integrity ------------
         $display("");
+        test_num = 2;
         $display("------------------ TEST 2 - ROM FILE INTEGRITY ------------------");
         for (k = 0; k < 256; k = k + 1) begin
             rate = 4000.0 * $pow(2, (k - 64) / 48.0);
@@ -189,11 +192,20 @@ module audio_tb();
 
         // ----------- Test 3 - Bit timing ------------
         $display("");
-        $display("------------------ TEST 3 - BIT TIMING ------------------");
-        audio_pitch <= 8'h40; //64
-        tone = 1'b1;
+        test_num = 3;
+        $display("------------------ TEST 3 - BIT TIMING @ PITCH 64 ------------------");
+        measure_pitch(8'd64, 100, 24999, 25000, 24999.955, avg64);
 
-
+        // ----------- Test 4 - Pitch scaling --------------
+        $display("");
+        test_num = 4;
+        $display("------------------ TEST 4 - PITCH SCALING ------------------");
+        measure_pitch(8'd0,   20,  62996, 62997, 62996.381, rate);   // rate reused as scratch
+        measure_pitch(8'd16,  20,  50000, 50001, 50000.201, rate);
+        measure_pitch(8'd112, 100, 12500, 12501, 12500.014, avg112);
+        measure_pitch(8'd255, 200, 1585,  1586,  1585.227,  rate);
+        $display("     octave ratio (pitch 64 / pitch 112) = %f", avg64 / avg112);
+        check(avg64 / avg112 > 1.999 && avg64 / avg112 < 2.001, "4 +48 pitch = exactly one octave");
 
         // Final result display
         $display("");

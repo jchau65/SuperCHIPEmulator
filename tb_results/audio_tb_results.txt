@@ -1,6 +1,8 @@
 VCD info: dumpfile audio_tb.vcd opened for output.
+
 ------------------ TEST 1 - RESET ------------------
-ok   [1 test reset] pwm=0 (exp 0) counter=127 (exp 127) sd=1 (exp 1) acc=0 (exp 0)
+ok   [1 silent while rst=1 even with tone=1] pwm=0 (exp 0) counter=127 (exp 127) sd=1 (exp 1) acc=0 (exp 0)
+ok   [1 silent after reset, tone=0] pwm=0 (exp 0) counter=127 (exp 127) sd=1 (exp 1) acc=0 (exp 0)
 
 ------------------ TEST 2 - ROM FILE INTEGRITY ------------------
 ROM ok   entry 0, actual=00010a52 (exp 00010a52)
@@ -260,6 +262,27 @@ ROM ok   entry 253, actual=00282a30 (exp 00282a30)
 ROM ok   entry 254, actual=0028bfbf (exp 0028bfbf)
 ROM ok   entry 255, actual=0029577a (exp 0029577a)
 
+------------------ TEST 3 - BIT TIMING @ PITCH 64 ------------------
+     pitch 64: average 24999.960000 cycles/bit over 100 bits (exp 24999.955000)
+ok  [every gap in range]
+ok  [average within 0.1 cycles]
+
+------------------ TEST 4 - PITCH SCALING ------------------
+     pitch 0: average 62996.400000 cycles/bit over 20 bits (exp 62996.381000)
+ok  [every gap in range]
+ok  [average within 0.1 cycles]
+     pitch 16: average 50000.200000 cycles/bit over 20 bits (exp 50000.201000)
+ok  [every gap in range]
+ok  [average within 0.1 cycles]
+     pitch 112: average 12500.010000 cycles/bit over 100 bits (exp 12500.014000)
+ok  [every gap in range]
+ok  [average within 0.1 cycles]
+     pitch 255: average 1585.225000 cycles/bit over 200 bits (exp 1585.227000)
+ok  [every gap in range]
+ok  [average within 0.1 cycles]
+     octave ratio (pitch 64 / pitch 112) = 1.999995
+ok  [4 +48 pitch = exactly one octave]
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 257 checks
-test/audio_tb.v:84: $finish called at 95000 (1ps)
+PASS: audio - 269 checks
+test/audio_tb.v:219: $finish called at 64790865000 (1ps)
