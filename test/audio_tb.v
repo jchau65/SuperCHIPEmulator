@@ -52,7 +52,7 @@ module audio_tb();
             if (!cond) begin
                 errors = errors + 1;
                 $display("FAIL [%0s]", what);
-            end else $display("ok  [%0s]", what);
+            end else $display("ok   [%0s]", what);
         end
     endtask
 
@@ -153,6 +153,7 @@ module audio_tb();
 
     // ------------ Test Sequence ------------
     integer k, i;
+    integer bad;
     real rate;
     real avg64, avg112;
     integer expected_pitch_rom;
@@ -206,6 +207,21 @@ module audio_tb();
         measure_pitch(8'd255, 200, 1585,  1586,  1585.227,  rate);
         $display("     octave ratio (pitch 64 / pitch 112) = %f", avg64 / avg112);
         check(avg64 / avg112 > 1.999 && avg64 / avg112 < 2.001, "4 +48 pitch = exactly one octave");
+
+        // ----------- Test 5 - Bit order and wraparound ------------
+        $display("");
+        test_num = 5;
+        $display("------------------ TEST 5 - BIT ORDER + WRAPAROUND ------------------");
+        //only bit 127 set: Z in period 1, 0 in periods 2-128, Z again in 129
+        restart_beep(8'd255, {1'b1, 127'b0});
+        tick(5);
+        expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "5a period 1 plays bit 127");
+        bad = 0;
+        for (i = 2; i <= 128; i = i + 1) begin
+            next_bit;
+            if(aud_pwm !== 1'b0 || dut.counter !== (128 - i)) bad = bad + 1;
+        end
+        check(bad == 0, "5a period 2-128 silent, counter 126 -> 0");
 
         // Final result display
         $display("");
