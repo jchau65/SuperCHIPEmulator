@@ -153,10 +153,10 @@ module seg7_debug_tb;
                     if (bad <= 5) $display("     cycle %0d: AN=%b is not one-cold", j, an);
                 end else begin
                     seen = seen | (1 << idx);
-                    if (seg !== ~segs_on(expected_nibble(idx))) begin
+                    if (seg !== ~seg_ref(expected_nibble(idx))) begin
                         bad = bad + 1;
                         if (bad <= 5) $display("     digit %0d shows seg=%b, exp %b (hex %h)",
-                                               idx, seg, ~segs_on(expected_nibble(idx)), expected_nibble(idx));
+                                               idx, seg, ~seg_ref(expected_nibble(idx)), expected_nibble(idx));
                     end
                     if (dp !== (idx == 4 ? 1'b0 : 1'b1)) begin
                         bad = bad + 1;
@@ -188,5 +188,41 @@ module seg7_debug_tb;
     reg     first_run;
     integer gap;
     time    t1, t2;
+
+    // ------------ test sequence ------------
+    initial begin
+        $dumpfile("seg7_debug_tb.vcd");
+        $dumpvars(0, clk, pc, opcode, seg, dp, an);
+
+        tick(2); // let the output registers load
+
+        // ------------ Test 1 - Mapping, pc=0123 opcode=4567 ------------
+        $display("");
+        $display("------------------ TEST 1 - MAPPING 0123.4567 ------------------");
+        pc = 16'h0123;
+        opcode = 16'h4567;
+        tick(1);
+        scan_check(3 * 8 * CYC_PER_DIGIT); // 3 full sweeps
+        check(bad == 0, "2 every cycle shows the right digit");
+        check(seen == 8'hFF, "2 all 8 digits were lit"); 
+
+        // ------------ Test 2 - Mapping , pc=89AB opcode=CDEF ------------
+        $display("");
+        $display("------------------ TEST 2 - MAPPING 89AB.CDEF ------------------");
+        pc = 16'h89AB;
+        opcode = 16'hCDEF;
+        tick(1)
+
+        // Final result display
+        $display("");
+        $display("----------------------------------------------------------------------------------------------");
+        if (errors == 0)
+            $display("PASS: seg7_debug - %0d checks", checks);
+        else
+            $display("FAIL: seg7_debug - %0d of %0d checks failed", errors, checks);
+
+        // stops the simulation
+        $finish;
+    end
 
 endmodule

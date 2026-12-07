@@ -1,0 +1,9 @@
+VCD info: dumpfile seg7_debug_tb.vcd opened for output.
+
+------------------ TEST 1 - MAPPING 0123.4567 ------------------
+ok  [2 every cycle shows the right digit]
+ok  [2 all 8 digits were lit]
+
+----------------------------------------------------------------------------------------------
+PASS: seg7_debug - 2 checks
+test/seg7_debug_tb.v:218: $finish called at 986000 (1ps)

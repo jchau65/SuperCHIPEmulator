@@ -15,7 +15,7 @@
 
 `timescale 1ns / 1ps
 module seg7_debug #(
-    parameter REFRESH_BIT = 17 // cycles per digit = 2^REFRESH_BITS (so that we can srhink in simultion
+    parameter REFRESH_BITS = 17 // cycles per digit = 2^REFRESH_BITS (so that we can srhink in simultion
                                // because otherwise it would take so long to run the simulation
 ) (
     input wire        clk,     // board clock
