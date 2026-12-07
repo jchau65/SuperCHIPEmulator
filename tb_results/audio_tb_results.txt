@@ -324,6 +324,10 @@ ok   [11 ten bits in at pitch 64] pwm=0 (exp 0) counter=117 (exp 117) sd=1 (exp 
 ok   [11 new rate, counter steps by exactly 1]
 ok   [11 no restart (counter kept going)]
 
+------------------ TEST 12 - PATTERN CHANGE MID-BEEP ------------------
+ok   [12 playing all-zeros] pwm=0 (exp 0) counter=125 (exp 125) sd=1 (exp 1) acc=172673403 (exp 8589934591)
+ok   [ all-ones within 2 cycles, same counter)] pwm=z (exp z) counter=125 (exp 125) sd=1 (exp 1) acc=173017001 (exp 8589934591)
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 297 checks
-test/audio_tb.v:374: $finish called at 75893216000 (1ps)
+PASS: audio - 299 checks
+test/audio_tb.v:387: $finish called at 76403326000 (1ps)

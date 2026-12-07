@@ -336,6 +336,8 @@ module audio_tb();
         check(($time - t_start + 1) / 10 >= 1585 && ($time - t_start + 1) / 10 <= 1587, "10 first bit after reset is a full period");
 
         // ------------ Test 11 - Pitch change mid-beep ------------
+        // plays 10 bits at pitch 62, then switches to 112 without restarting
+        // skips the one mixed gap that spans the change, then checks 20 gaps at the new rate
         $display("");
         test_num = 11;
         $display("------------------ TEST 11 - PITCH CHANGE MID-BEEP -------------------");
@@ -361,6 +363,22 @@ module audio_tb();
         end
         check(bad == 0, "11 new rate, counter steps by exactly 1");
         check(dut.counter < 7'd117 && dut.counter > 7'd90, "11 no restart (counter kept going)");
+
+        // ------------ Test 12 - Pattern change mid-beep ------------
+        // while playing all zeros, it switches to all ones
+        // within 2 cycles the pin must become Z with the counter unchanged.
+        // confirms the pattern is read live and that changing it doesn't disturb playback
+        $display("");
+        test_num = 12;
+        $display("------------------ TEST 12 - PATTERN CHANGE MID-BEEP ------------------");
+        restart_beep(8'd64, 128'h0);
+        next_bit;
+        next_bit;
+        tick(1000);
+        expect_state(1'b0, 1'b1, 7'd125, ANY_ACC, "12 playing all-zeros");
+        audio_pattern = {128{1'b1}};
+        tick(2);
+        expect_state(1'bz, 1'b1, 7'd125, ANY_ACC, "12 all-ones within 2 cycles, same counter");
 
         // Final result display
         $display("");
