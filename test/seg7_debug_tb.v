@@ -123,7 +123,66 @@ module seg7_debug_tb;
         end
     endfunction
 
-    
+    // returns the expected nibble
+    function [3:0] expected_nibble;
+        input integer d;
+        reg [31:0] both;
+        begin
+            both = {pc, opcode};
+            expected_nibble = both[d*4 +: 4];
+        end
+    endfunction
+
+    // AI-GENERATED
+    // Check every cycle for `cycles` cycles: one-cold AN, right pattern for the
+    // lit digit, DP only on digit 4, digits in order. Returns bad-cycle count
+    // in `bad` and a bitmask of which digits were seen in `seen`.
+    task scan_check;
+        input integer cycles;
+        begin
+            bad = 0;
+            seen = 0;
+            last_idx = -1;
+            run_len = 0;
+            first_run = 1'b1;   // the first digit we see may be partway through its time
+            for (j = 0; j < cycles; j = j + 1) begin
+                tick(1);
+                idx = active_digit(an);
+                if (idx < 0) begin
+                    bad = bad + 1;
+                    if (bad <= 5) $display("     cycle %0d: AN=%b is not one-cold", j, an);
+                end else begin
+                    seen = seen | (1 << idx);
+                    if (seg !== ~segs_on(expected_nibble(idx))) begin
+                        bad = bad + 1;
+                        if (bad <= 5) $display("     digit %0d shows seg=%b, exp %b (hex %h)",
+                                               idx, seg, ~segs_on(expected_nibble(idx)), expected_nibble(idx));
+                    end
+                    if (dp !== (idx == 4 ? 1'b0 : 1'b1)) begin
+                        bad = bad + 1;
+                        if (bad <= 5) $display("     digit %0d: dp=%b", idx, dp);
+                    end
+                    // order + dwell time: when the digit changes, it must be the next
+                    // one up, and the previous one must have been lit for exactly
+                    // CYC_PER_DIGIT cycles (except the partial first run)
+                    if (last_idx >= 0 && idx != last_idx) begin
+                        if (idx != (last_idx + 1) % 8) begin
+                            bad = bad + 1;
+                            if (bad <= 5) $display("     digit went %0d -> %0d", last_idx, idx);
+                        end
+                        if (!first_run && run_len != CYC_PER_DIGIT) begin
+                            bad = bad + 1;
+                            if (bad <= 5) $display("     digit %0d lit for %0d cycles", last_idx, run_len);
+                        end
+                        run_len = 0;
+                        first_run = 1'b0;
+                    end
+                    run_len = run_len + 1;
+                    last_idx = idx;
+                end
+            end
+        end
+    endtask
 
     integer i, j, bad, idx, last_idx, run_len, seen;
     reg     first_run;
