@@ -1,63 +1,68 @@
 `timescale 1ns/1ps
 
-// testbench for sd_bootloader connected to sd_controller, spi_master, and ram_64k
-// verifies end-to-end fat32 boot flow: card init -> vbr -> root dir scan ->
-// .ch8 rom streaming into ram_64k at 0x0200 -> load_done assertion
+// testbench for sd_bootloader with color, ipf speed, and extra flags outputs
+// verifies fat32 boot flow, rom bytes written to ram_64k at 0x0200,
+// rom_colors/rom_ipf/rom_extra_flags outputs, and load_done assertion
 
 module sd_bootloader_tb;
-    // clock, reset, and rom selector inputs
-    reg         clk;
-    reg         sys_rst_n;
-    reg  [2:0]  game_sel;
+    localparam integer COLOR_W = 12;
 
-    // boot completion and ram write wires
-    wire        load_done;
-    wire        load_we;
-    wire [15:0] load_addr;
-    wire [7:0]  load_data;
+    // clock, reset, and rom selector inputs
+    reg                   clk;
+    reg                   sys_rst_n;
+    reg  [2:0]            game_sel;
+
+    // boot completion, metadata config, and ram write wires
+    wire                  load_done;
+    wire [4*COLOR_W-1:0]  rom_colors;
+    wire [15:0]           rom_ipf;
+    wire [7:0]            rom_extra_flags;
+    wire                  load_we;
+    wire [15:0]           load_addr;
+    wire [7:0]            load_data;
 
     // sd_controller <-> sd_bootloader wires
-    wire        card_ready;
-    wire        read_start;
-    wire [31:0] target_lba;
-    wire        sector_busy;
-    wire        data_byte_en;
-    wire [9:0]  data_byte_idx;
-    wire [7:0]  data_byte;
-    wire        sector_done;
+    wire                  card_ready;
+    wire                  read_start;
+    wire [31:0]           target_lba;
+    wire                  sector_busy;
+    wire                  data_byte_en;
+    wire [9:0]            data_byte_idx;
+    wire [7:0]            data_byte;
+    wire                  sector_done;
 
     // spi_master <-> sd_controller wires
-    wire        init_mode;
-    wire        spi_start;
-    wire [7:0]  spi_tx_byte;
-    wire        spi_busy;
-    wire        spi_byte_done;
-    wire [7:0]  spi_rx_byte;
-    wire        sd_sclk;
-    wire        sd_mosi;
-    reg         sd_miso;
-    wire        sd_cs_n;
-    wire        sd_reset;
+    wire                  init_mode;
+    wire                  spi_start;
+    wire [7:0]            spi_tx_byte;
+    wire                  spi_busy;
+    wire                  spi_byte_done;
+    wire [7:0]            spi_rx_byte;
+    wire                  sd_sclk;
+    wire                  sd_mosi;
+    reg                   sd_miso;
+    wire                  sd_cs_n;
+    wire                  sd_reset;
 
     // ram_64k cpu and graphics readback check wires
-    reg  [15:0] cpu_addr;
-    wire [7:0]  cpu_read_data;
-    reg  [15:0] gfx_addr;
-    wire [7:0]  gfx_read_data;
+    reg  [15:0]           cpu_addr;
+    wire [7:0]            cpu_read_data;
+    reg  [15:0]           gfx_addr;
+    wire [7:0]            gfx_read_data;
 
     // mock sd card state
-    reg [7:0]   sector_buf [0:511];
-    reg [7:0]   card_tx_shift;
-    reg [7:0]   card_rx_shift;
-    reg [2:0]   card_bit_cnt;
-    reg [7:0]   cmd_frame [0:5];
-    reg [2:0]   cmd_cnt;
-    reg         send_tail;
-    reg [31:0]  tail_shift;
-    reg [1:0]   tail_cnt;
-    reg         send_block;
-    reg [9:0]   block_idx;
-    reg [1:0]   crc_idx;
+    reg [7:0]             sector_buf [0:511];
+    reg [7:0]             card_tx_shift;
+    reg [7:0]             card_rx_shift;
+    reg [2:0]             card_bit_cnt;
+    reg [7:0]             cmd_frame [0:5];
+    reg [2:0]             cmd_cnt;
+    reg                   send_tail;
+    reg [31:0]            tail_shift;
+    reg [1:0]             tail_cnt;
+    reg                   send_block;
+    reg [9:0]             block_idx;
+    reg [1:0]             crc_idx;
 
     // instantiate spi_master
     spi_master u_spi (
@@ -98,12 +103,18 @@ module sd_bootloader_tb;
     // instantiate sd_bootloader under test
     sd_bootloader #(
         .ROM_BASE_ADDR(16'h0200),
-        .MAX_ROM_BYTES(32'd65024)
+        .MAX_ROM_BYTES(32'd65024),
+        .COLOR_W(COLOR_W),
+        .DEFAULT_IPF(16'd20),
+        .DEFAULT_FLAGS(8'h00)
     ) u_bl (
         .clk(clk),
         .sys_rst_n(sys_rst_n),
         .game_sel(game_sel),
         .load_done(load_done),
+        .rom_colors(rom_colors),
+        .rom_ipf(rom_ipf),
+        .rom_extra_flags(rom_extra_flags),
         .load_we(load_we),
         .load_addr(load_addr),
         .load_data(load_data),
@@ -256,7 +267,7 @@ module sd_bootloader_tb;
         end
     end
 
-    // run bootloader until load_done and verify bytes written to ram_64k at 0x0200
+    // run bootloader until load_done and verify ram data plus metadata outputs
     initial begin
         clk           = 1'b0;
         sys_rst_n     = 1'b0;
@@ -287,6 +298,10 @@ module sd_bootloader_tb;
         #1;
         if (cpu_read_data !== 8'h00 || gfx_read_data !== 8'he0) begin
             $display("fail: rom byte mismatch in ram_64k (cpu=%h, gfx=%h)", cpu_read_data, gfx_read_data);
+            $fatal(1);
+        end
+        if (rom_ipf !== 16'd20 || rom_extra_flags !== 8'h00 || rom_colors !== 48'hfff_ccc_666_000) begin
+            $display("fail: rom config mismatch (ipf=%0d, flags=%h, colors=%h)", rom_ipf, rom_extra_flags, rom_colors);
             $fatal(1);
         end
 

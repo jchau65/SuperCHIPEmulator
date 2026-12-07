@@ -1,32 +1,41 @@
 // fat32 rom bootloader for chip-8 / xo-chip
 // parses mbr/vbr, scans fat32 root directory for the game_sel-th .ch8/.xo8 rom,
 // follows fat32 cluster chains, streams bytes into ram_64k starting at 16'h0200,
-// and asserts load_done once loading finishes
+// outputs 4x rom colors, configurable ipf speed, and extra flags, and asserts load_done
 
 module sd_bootloader #(
-    parameter [15:0] ROM_BASE_ADDR = 16'h0200, // standard chip-8 / xo-chip program entry address
-    parameter [31:0] MAX_ROM_BYTES = 32'd65024 // caps at 65536 - 512 to prevent 16-bit wrap
+    parameter [15:0]  ROM_BASE_ADDR    = 16'h0200, // standard chip-8 / xo-chip program entry address
+    parameter [31:0]  MAX_ROM_BYTES    = 32'd65024, // caps at 65536 - 512 to prevent 16-bit wrap
+    parameter integer COLOR_W          = 12,       // bit width per color entry (e.g. 12 for rgb444, 16 for rgb565)
+    parameter [15:0]  DEFAULT_IPF      = 16'd20,   // default instructions per frame (standard = 20 ipf)
+    parameter [7:0]   DEFAULT_FLAGS    = 8'h00,    // default reserved flags byte
+    parameter [4*12-1:0] DEFAULT_COLORS_12 = {12'hfff, 12'hccc, 12'h666, 12'h000} // 4 default 12-bit colors
 )(
     // clock, reset, game selector, and completion handshake
-    input  wire        clk,          // 100 mhz system clock
-    input  wire        sys_rst_n,    // active-low synchronous reset
-    input  wire [2:0]  game_sel,     // selected rom index (0..7)
-    output reg         load_done,    // asserted high once rom transfer to ram completes
+    input  wire                   clk,             // 100 mhz system clock
+    input  wire                   sys_rst_n,       // active-low synchronous reset
+    input  wire [2:0]             game_sel,        // selected rom index (0..7)
+    output reg                    load_done,       // asserted high once rom transfer to ram completes
+
+    // per-rom configuration outputs (ipf supports 20, 500-1000, or custom 16-bit counts)
+    output reg  [4*COLOR_W-1:0]   rom_colors,      // 4 packed color entries for gpu planes/palette
+    output reg  [15:0]            rom_ipf,         // instructions per frame target for cpu tick gating
+    output reg  [7:0]             rom_extra_flags, // reserved flags byte for future features
 
     // ram_64k loader write port
-    output reg         load_we,      // 1-cycle active-high write enable per rom byte
-    output reg  [15:0] load_addr,    // destination byte address in ram_64k
-    output reg  [7:0]  load_data,    // rom byte written to ram_64k
+    output reg                    load_we,         // 1-cycle active-high write enable per rom byte
+    output reg  [15:0]            load_addr,       // destination byte address in ram_64k
+    output reg  [7:0]             load_data,       // rom byte written to ram_64k
 
     // sd_controller sector read interface
-    input  wire        card_ready,   // goes high once sd_controller finishes initialization
-    output reg         read_start,   // 1-cycle pulse requesting a 512-byte sector read
-    output reg  [31:0] target_lba,   // requested 512-byte sector lba
-    input  wire        sector_busy,  // high while sd_controller is reading a sector
-    input  wire        data_byte_en, // 1-cycle pulse for each valid sector byte
-    input  wire [9:0]  data_byte_idx,// byte offset (0..511) inside current sector
-    input  wire [7:0]  data_byte,    // sector byte from sd_controller
-    input  wire        sector_done   // 1-cycle pulse when current 512-byte sector finishes
+    input  wire                   card_ready,      // goes high once sd_controller finishes initialization
+    output reg                    read_start,      // 1-cycle pulse requesting a 512-byte sector read
+    output reg  [31:0]            target_lba,      // requested 512-byte sector lba
+    input  wire                   sector_busy,     // high while sd_controller is reading a sector
+    input  wire                   data_byte_en,    // 1-cycle pulse for each valid sector byte
+    input  wire [9:0]             data_byte_idx,   // byte offset (0..511) inside current sector
+    input  wire [7:0]             data_byte,       // sector byte from sd_controller
+    input  wire                   sector_done      // 1-cycle pulse when current 512-byte sector finishes
 );
 
     // bootloader top-level states
@@ -91,6 +100,29 @@ module sd_bootloader #(
         end
     endfunction
 
+    // applies default or per-game profile for colors, ipf speed, and extra flags
+    task apply_rom_profile;
+        input [2:0] sel;
+        integer b_idx;
+        begin
+            rom_ipf         <= DEFAULT_IPF;
+            rom_extra_flags <= DEFAULT_FLAGS;
+            for (b_idx = 0; b_idx < (4 * COLOR_W); b_idx = b_idx + 1) begin
+                if (b_idx < 48)
+                    rom_colors[b_idx] <= DEFAULT_COLORS_12[b_idx];
+                else
+                    rom_colors[b_idx] <= 1'b0;
+            end
+
+            // example hooks for high-ipf games (500-1000 ipf) or custom profiles by game_sel:
+            // case (sel)
+            //     3'd1: rom_ipf <= 16'd500;
+            //     3'd2: rom_ipf <= 16'd1000;
+            //     default: ;
+            // endcase
+        end
+    endtask
+
     // synchronous fat32 parser and ram_64k rom streamer
     always @(posedge clk) begin
         // default 1-cycle strobes low each clock cycle
@@ -98,7 +130,7 @@ module sd_bootloader #(
         load_we    <= 1'b0;
 
         if (!sys_rst_n) begin
-            // reset all bootloader, fat32, and ram write registers
+            // reset all bootloader, fat32, config, and ram write registers
             bl_state               <= BL_IDLE;
             sys_rst_n_prev         <= 1'b0;
             latched_game_sel       <= 3'd0;
@@ -133,11 +165,12 @@ module sd_bootloader #(
             load_addr              <= ROM_BASE_ADDR;
             load_data              <= 8'd0;
             load_done              <= 1'b0;
+            apply_rom_profile(3'd0);
         end else begin
             sys_rst_n_prev <= sys_rst_n;
 
             case (bl_state)
-                // bl_idle: latch game_sel on reset release and start reading lba 0 once card_ready
+                // bl_idle: latch game_sel and rom profile on reset release, then start at lba 0
                 BL_IDLE: begin
                     load_done <= 1'b0;
                     if (!sys_rst_n_prev && sys_rst_n) begin
@@ -146,6 +179,7 @@ module sd_bootloader #(
                         partition_lba    <= 32'd0;
                         bytes_copied     <= 32'd0;
                         rom_found        <= 1'b0;
+                        apply_rom_profile(game_sel);
                     end
                     if (card_ready && !sector_busy) begin
                         target_lba <= 32'd0;
