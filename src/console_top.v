@@ -1,4 +1,4 @@
-// console_top.v
+// console_top.v (AI-GENERATED)
 // Top level of the EC311 CHIP-8 / XO-CHIP console on the Nexys A7.
 // (Formerly chip8_top.v -- renamed so the name still fits if we fall back to CHIP-8.)
 //
