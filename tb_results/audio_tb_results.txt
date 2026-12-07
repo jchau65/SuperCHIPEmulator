@@ -306,6 +306,13 @@ ok   [8 silent within 2 cycles, state cleared] pwm=0 (exp 0) counter=127 (exp 12
 ok   [8 carry cleared]
 ok   [8 stays slient for 1 ms]
 
+------------------ TEST 9 - CLEAN RESTART ------------------
+ok   [9 first bit after restart is 127] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=515397 (exp 8589934591)
+     first bit period = 25000 cycles
+ok   [9 first bit is a full period]
+ok   [9 restart on a carry cycles still at 127] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=515397 (exp 8589934591)
+ok   [9 ... and its first bit is a full period]
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 286 checks
-test/audio_tb.v:301: $finish called at 69954506000 (1ps)
+PASS: audio - 290 checks
+test/audio_tb.v:326: $finish called at 70704575000 (1ps)

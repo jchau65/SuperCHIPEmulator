@@ -272,6 +272,8 @@ module audio_tb();
         expect_state(1'bz, 1'b1, 7'd120, ANY_ACC, "6 bit 8 of A5 (1)");
 
         // ------------ Test 8 - Tone gating ------------
+        // starts an all-ones beep, then drops tone part way through a bit.
+        // tests to make sure that audio is silent within 2 cycles
         $display("");
         test_num = 8;
         $display("------------------ TEST 8 - TONE GATING ------------------");
@@ -288,6 +290,29 @@ module audio_tb();
             if (aud_pwm !== 1'b0 || dut.carry !== 1'b0) bad = bad + 1;
         end
         check(bad == 0, "8 stays slient for 1 ms");
+
+        // ------------ Test 9 - Clean restart ------------
+        $display("");
+        test_num = 9;
+        $display("------------------ TEST 9 - CLEAN RESTART ------------------");
+        restart_beep(8'd64, {1'b1, 127'b0});
+        tick(3);
+        expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "9 first bit after restart is 127");
+        @(posedge dut.carry);
+        $display("     first bit period = %0d cycles", ($time - t_start + 1) / 10);
+        check(($time - t_start + 1) / 10 >= 24999 && ($time - t_start + 1) / 10 <= 25001, "9 first bit is a full period");
+        // edge case: drop tone on the exact cycle carry is high
+        @(posedge dut.carry);
+        #1;
+        tone = 1'b0;
+        // carry is 1 during this cycle
+        tick(3);
+        tone = 1'b1;
+        t_start = $time;
+        tick(3);
+        expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "9 restart on a carry cycles still at 127");
+        @(posedge dut.carry);
+        check(($time - t_start + 1) / 10 >= 24999 && ($time - t_start + 1) / 10 <= 25001, "9 ... and its first bit is a full period");
 
         // Final result display
         $display("");
