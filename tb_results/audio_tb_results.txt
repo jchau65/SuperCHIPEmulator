@@ -334,6 +334,9 @@ ok   [2 all-ones within 2 cycles, same counter] pwm=z (exp z) counter=125 (exp 1
      period 2 = 3999990 ns
 ok   [13 250 Hz square wave (4 ms period, 50% duty)]
 
+------------------ TEST 7 - OPEN_DRAIN MONITOR ----------------
+ok   [7 aud_pwm never driven to 1 (or X)]
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 300 checks
-test/audio_tb.v:412: $finish called at 90403365000 (1ps)
+PASS: audio - 301 checks
+test/audio_tb.v:421: $finish called at 90403365000 (1ps)

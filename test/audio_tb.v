@@ -381,6 +381,9 @@ module audio_tb();
         expect_state(1'bz, 1'b1, 7'd125, ANY_ACC, "12 all-ones within 2 cycles, same counter");
 
         // ------------ Test 13 - Default CHIP-8 beep ------------
+        // plays 00FF repeated at pitch 64
+        // times three cycles of the square wave
+        // each high stretch must be 2 ms
         $display("");
         test_num = 13;
         $display("------------------ TEST 13 - DEFAULT BEEP (00FF @ 64) ------------------");
@@ -399,6 +402,12 @@ module audio_tb();
             t1 = t2;
         end
         check(bad == 0, "13 250 Hz square wave (4 ms period, 50% duty)");
+
+        // ------------ Test 7 results -------------
+        $display("");
+        test_num = 7;
+        $display("------------------ TEST 7 - OPEN_DRAIN MONITOR ----------------");
+        check(drive_violations == 0, "7 aud_pwm never driven to 1 (or X)");
 
         // Final result display
         $display("");
