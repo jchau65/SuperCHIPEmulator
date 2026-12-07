@@ -300,6 +300,12 @@ ok   [6 bit 6 of A5 (1)] pwm=z (exp z) counter=122 (exp 122) sd=1 (exp 1) acc=15
 ok   [6 bit 7 of A5 (0)] pwm=0 (exp 0) counter=121 (exp 121) sd=1 (exp 1) acc=15270514 (exp 8589934591)
 ok   [6 bit 8 of A5 (1)] pwm=z (exp z) counter=120 (exp 120) sd=1 (exp 1) acc=14654668 (exp 8589934591)
 
+------------------ TEST 8 - TONE GATING ------------------
+ok   [8 playing (all-ones pattern)] pwm=z (exp z) counter=127 (exp 255) sd=1 (exp 1) acc=171799000 (exp 8589934591)
+ok   [8 silent within 2 cycles, state cleared] pwm=0 (exp 0) counter=127 (exp 127) sd=1 (exp 1) acc=0 (exp 0)
+ok   [8 carry cleared]
+ok   [8 stays slient for 1 ms]
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 282 checks
-test/audio_tb.v:271: $finish called at 68944446000 (1ps)
+PASS: audio - 286 checks
+test/audio_tb.v:301: $finish called at 69954506000 (1ps)

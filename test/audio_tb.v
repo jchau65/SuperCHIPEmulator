@@ -271,6 +271,24 @@ module audio_tb();
         next_bit; 
         expect_state(1'bz, 1'b1, 7'd120, ANY_ACC, "6 bit 8 of A5 (1)");
 
+        // ------------ Test 8 - Tone gating ------------
+        $display("");
+        test_num = 8;
+        $display("------------------ TEST 8 - TONE GATING ------------------");
+        restart_beep(8'd64, {128{1'b1}});
+        tick(1000);
+        expect_state(1'bz, 1'b1, ANY_COUNT, ANY_ACC, "8 playing (all-ones pattern)");
+        tone = 1'b0;
+        tick(2);
+        expect_state(1'b0, 1'b1, 7'd127, 0, "8 silent within 2 cycles, state cleared");
+        check(dut.carry === 1'b0, "8 carry cleared");
+        bad = 0;
+        for (i = 0; i < 100; i = i + 1) begin // 1 ms, checked every 10 us
+            #10000;
+            if (aud_pwm !== 1'b0 || dut.carry !== 1'b0) bad = bad + 1;
+        end
+        check(bad == 0, "8 stays slient for 1 ms");
+
         // Final result display
         $display("");
         $display("----------------------------------------------------------------------------------------------");
