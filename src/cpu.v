@@ -67,7 +67,14 @@ module CPU(
   // Outputs a 1 if the CPU fetches a non-usable instruction. Forces the CPu to halt so the program counter and the opcode remain on the display, making debugging easier.
   output reg bad_opcode, // ❗ even if this is partially implemented, it wont catch everything and some invalid inputs will cause UB
   // outputs 1 when waiting for the next tick_en_instr
-  output dbg_cycle_done
+  output dbg_cycle_done,
+  output [7:0]dbg_regs[15:0],
+  output [7:0]dbg_saved_regs[15:0],
+  output [15:0]dbg_i,
+  output [3:0]dbg_sp,
+  output [11:1]dbg_stack[15:0],
+  output [7:0]dbg_tmdelay_val,
+  output [7:0]dbg_tmsound_val 
 );
   // --- RAM addressing ---
   // 0000-01FF: allocated for the "emulator". we shall use this for storing useful things
@@ -97,16 +104,8 @@ module CPU(
   assign pc16 = {4'b0, pc, 1'b0};
 
   // --- THE STACK ---
-  reg         stack_pp;
-  wire [11:1] stack_top;
-  CPU_STACK_ENGINE stack_engine(
-    .do_pp(stack_pp),
-    .clock(tick_fsm),
-    .reset(reset || sys_reset),
-    .direction(~&(opcode[12+:4] ^ 4'h2)), // check for PUSH instruction
-    .new_val(pc),
-    .top_val(stack_top)
-  );
+  reg [11:1]stack[15:0];
+  reg [3:0]sp; // this is the NUMBER OF ITEMS currently on the stack. stack_top @ sp-1
 
   // --- ALU ---
   // 6XKK => LOAD X<=KK
@@ -119,7 +118,7 @@ module CPU(
   always @(*)
     casez (opcode)
       16'h6???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h0}; // COPY   KK
-      16'h7???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h4}; // ADD VX+KK
+      16'h7???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h4}; // ADD VX+KK - does NOT set VF!!
       16'h8???: {alu_x, alu_y, alu_op} = {regs[x], regs[y], n}; // OP VX VY
       16'hC???: {alu_x, alu_y, alu_op} = {rand_src, kk, 4'h2}; // AND RAND&KK
       default:  {alu_x, alu_y, alu_op} = 20'd0;
@@ -159,7 +158,7 @@ module CPU(
     .reset(reset || sys_reset),
     .decrement(tick_en_60hz),
     .load(tmsound_load), // <-- only diff in input between the two timers
-    .timer(), .active(tone)
+    .timer(dbg_tmsound_val), .active(tone)
   );
 
   // --- BCD ENCODER ---
@@ -207,10 +206,16 @@ module CPU(
   assign dbg_pc = pc16;
   assign dbg_opcode = opcode;
   assign dbg_cycle_done = state == SREADHI;
+  assign dbg_regs = regs;
+  assign dbg_saved_regs = saved_regs;
+  assign dbg_i = i;
+  assign dbg_stack = stack;
+  assign dbg_sp = sp;
+  assign dbg_tmdelay_val = tmdelay_val;
 
   // --- Graphics ---
   wire [15:0]char_addr;
-  CPU_CHAR_ADDR_LUT lu1(.hex_char(regs[x][3:0]), .hires(opcode === 16'hF?30), .address(char_addr));
+  CPU_CHAR_ADDR_LUT lu1(.hex_char(regs[x][3:0]), .hires(opcode ==? 16'hF?30), .address(char_addr));
   assign gfx_i = i;
   assign gfx_x = regs[x];
   assign gfx_y = regs[y];
@@ -235,7 +240,7 @@ module CPU(
   // --- Memory Stuff ---
   // read direction: 1 = forward, 0 = reverse
   wire lw_read_direction;
-  assign lw_read_direction = ((opcode === 16'h5??2) || (opcode === 16'h5??3)) ? x >= y : 1;
+  assign lw_read_direction = ((opcode ==? 16'h5??2) || (opcode ==? 16'h5??3)) ? x >= y : 1;
   // large write end offset - writing to the target at addr+:(lw_end_offset+1)
   reg [3:0]lw_end_offset;
   always @(*)
@@ -279,7 +284,7 @@ module CPU(
   localparam SCOMP_START   = 6'b000100;
   // localparam SCOMP_ESETI   = 6'b001100; // for I <= NNN + Vx we need to use spec_adder twice, which takes an extra cycle
   localparam SCOMP_GFXWAIT = 6'b010100; // wait for gfx_busy to be zero
-  localparam SCOMP_ALUWFLG = 6'b011100; // alu writeback flag
+  // localparam SCOMP_ALUWFLG = 6'b011100; // alu writeback flag
   // for large data transfer operations...
   localparam SCOMP_LD_SWMEM= 6'b100100; // save/write memory
   localparam SCOMP_LD_LFMEM= 6'b101100; // load/read memory
@@ -288,17 +293,13 @@ module CPU(
   localparam SCOMP_LD_LAUD2= 6'b100101; // save to audio buffer
   localparam SCOMP_LD_LDONE= 6'b101101; // clean up
   // S1E
-  // localparam SSETPC        = 6'b000011; // update PC value
+  localparam SSETPC        = 6'b000011; // update PC value
 
   // STAGE ONE - FETCH INSTRUCTION
   // - read 2 bytes @ PC from ram -> `opcode`
   // bytes in ram are ->>> HILO so we read HI of opcode and then LO
 
   task jump_instr(input [11:1] addr);
-    tmdelay_load <= 1'b0; // stop loading timers
-    tmsound_load <= 1'b0;
-    stack_pp  <= 1'b0; // end stack operation
-    gfx_start <= 1'b0; // end gfx op
     // update PC
     pc <= addr;
     // put PC on the bus
@@ -321,9 +322,26 @@ module CPU(
     jump_instr(pc);
   endtask
 
+  task t_call(input [11:1] addr);
+    sp <= sp + 1;
+    stack[sp] <= pc + 11'd1;
+    jump_instr(addr);
+  endtask
+
+  task t_return();
+    sp <= sp - 1;
+    pc <= stack[sp - 1];
+    // put PC on the bus
+    mem_addr <= {4'd0, stack[sp - 1], 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
+    mem_write_en <= 1'b0; // read!
+    // next state
+    state <= SREADHI;
+  endtask
+
   integer aud_rst_i;
   integer reg_rst_i;
   integer rfl_rst_i;
+  integer stack_rst_i;
   always @(posedge tick_fsm) if (reset || sys_reset) begin
     // reset outputs!
     mem_addr       <= 16'h0200;
@@ -345,13 +363,15 @@ module CPU(
       for (rfl_rst_i = 0; rfl_rst_i < 16; rfl_rst_i = rfl_rst_i + 1)
         saved_regs[rfl_rst_i] <= 8'h00;
 
+    sp <= 4'h0;
+    for (stack_rst_i = 0; stack_rst_i < 16; stack_rst_i = stack_rst_i + 1)
+      stack[stack_rst_i] <= 11'h000;
+
     halted     <= 1'b0;
     bad_opcode <= 1'b0;
 
     pc <= 11'h0100; // 12'h200 with LSB dropped
     i  <= 16'h0000;
-
-    stack_pp <= 1'b0;
 
     tmdelay_load <= 1'b0;
     tmsound_load <= 1'b0;
@@ -364,10 +384,17 @@ module CPU(
   end else if (~halted) begin
     // normal execution
     casez (state)
-      SREADHI: if (tick_en_instr) begin
-        opcode[8+:8] <= mem_read_data;
-        mem_addr <= {4'd0, pc, 1'b1}; // read the second (lower) byte
-        state <= SREADLO;
+      SREADHI: begin
+        // end past operations
+        tmdelay_load <= 1'b0; // stop loading timers
+        tmsound_load <= 1'b0;
+        gfx_start <= 1'b0; // end gfx op
+        // read in high byte, if we are ready to proceed
+        if (tick_en_instr) begin
+          opcode[8+:8] <= mem_read_data;
+          mem_addr <= {4'd0, pc, 1'b1}; // read the second (lower) byte
+          state <= SREADLO;
+        end
       end
       SREADLO: begin
         // ...actually, at this point we *do* know what the full opcode is...
@@ -385,14 +412,14 @@ module CPU(
       SCOMP_START: begin
         casez (opcode)
           // 00EE => RET
-          16'h00EE: begin stack_pp <= 1'b1; jump_instr(stack_top); end
+          16'h00EE: begin t_return(); end
           // 0NNN => IGN
           // IGNORED (call machine language instruction doesn't even make sense... this isn't an emulator!)
           // 16'h0xxx: NOT IMPLEMENTED because some SCHIP/XO-CHIP instructions use this!
           // 1NNN => JMP
-          16'h1???: begin                   jump_instr(nnn[11:1]); end
+          16'h1???: begin jump_instr(nnn[11:1]); end
           // 2NNN => CALL
-          16'h2???: begin stack_pp <= 1'b1; jump_instr(nnn[11:1]); end
+          16'h2???: begin t_call(nnn[11:1]); end
           // aNNN => LDI
           16'hA???: begin i <= {4'b0, nnn}; next_instr(); end
           // bNNN => JMPO
@@ -420,10 +447,17 @@ module CPU(
               loop_instr();
 
           // 6XKK => LOAD X<=KK
-          // 7XKK => ADD X<=X+KK
-          // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
+          // 7XKK => ADD X<=X+KK - does NOT set VF!!
           // cXKK => RNG Vx<=RAND&KK
-          16'h6???, 16'h7???, 16'h8???, 16'hC???: begin regs[x] <= alu_result; state <= SCOMP_ALUWFLG; end
+          16'h6???, 16'h7???, 16'hC???: begin regs[x] <= alu_result; next_instr(); end // none set VF
+          // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
+          16'h8???: begin
+            if (x != 4'hF)
+              regs[x] <= alu_result;
+            if (alu_flag_set)
+              regs[4'hF] <= {7'h0, alu_flag};
+            next_instr();
+          end
           // Fx07 - LD Vx, DT
           16'hF?07: begin regs[x] <= tmdelay_val; next_instr(); end
 
@@ -474,16 +508,17 @@ module CPU(
           default: begin halted <= 1'b1; bad_opcode <= 1'b1; end
         endcase
       end
-      SCOMP_GFXWAIT: if (~gfx_busy) begin
-        // for draw, VF must be set if collision occurs
-        if (opcode === 16'hD???)
-          regs[4'hF] <= {7'h0, gfx_collision};
-        next_instr();
-      end
-      SCOMP_ALUWFLG: begin
-        if (alu_flag_set)
-          regs[4'hF] <= {7'h0, alu_flag};
-        next_instr();
+      SCOMP_GFXWAIT: begin
+        gfx_start <= 1'b0;
+        if (~gfx_busy) begin
+          // for draw, VF must be set if collision occurs
+          $display("setflag %h %h", opcode, gfx_collision);
+          if (opcode ==? 16'hD???) begin
+            $display("setflag2");
+              regs[4'hF] <= {7'h0, gfx_collision};
+          end
+          next_instr();
+        end
       end
       // Fx33 (SWMEM) (same as for Fx55/5xy2)
       // Fx55/5xy2 (SWMEM) (same as for BCD)
@@ -492,7 +527,7 @@ module CPU(
         mem_write_en <= 1'b1;
         mem_addr <= mem_offset;
         // branch based on opcode
-        if (opcode === 16'hF?33)
+        if (opcode ==? 16'hF?33)
           mem_write_data <= {4'b0, vx_as_bcd[lr_offset[1:0]]};
         else
           mem_write_data <= regs[x];
@@ -502,13 +537,18 @@ module CPU(
       // F002 (LFMEM) (same for Fx65/5xy3)
       SCOMP_LD_LFMEM: begin
         mem_addr <= mem_offset;
+        casez (opcode)
+          16'hF?65, 16'hF??3: state <= SCOMP_LD_LWREG;
+          16'hF002: state <= SCOMP_LD_LAUD2;
+          default;
+        endcase
       end
       // -- Fx65/5xy3 p2 (LWREG) (same as Fx85) // mem_read_data is set
       // --- Fx85 (LWREG) (same as Fx65/5xy3)
       SCOMP_LD_LWREG: begin
-        regs[lr_offset] <= opcode === 16'hF?85 ? saved_regs[x] : mem_read_data;
+        regs[lr_offset] <= opcode ==? 16'hF?85 ? saved_regs[x] : mem_read_data;
         ld_loop();
-        if (lw_offset < lw_end_offset && opcode === 16'hF?65 || opcode === 16'hF??3)
+        if (lw_offset < lw_end_offset && opcode ==? 16'hF?65 || opcode ==? 16'hF??3)
           state <= SCOMP_LD_LFMEM;
       end
       // --- Fx75 (SFLAG)
