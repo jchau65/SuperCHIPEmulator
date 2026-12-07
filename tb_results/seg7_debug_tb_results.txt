@@ -4,6 +4,14 @@ VCD info: dumpfile seg7_debug_tb.vcd opened for output.
 ok  [2 every cycle shows the right digit]
 ok  [2 all 8 digits were lit]
 
+------------------ TEST 2 - MAPPING 89AB.CDEF ------------------
+ok  [2 every cycle shows the right digit]
+ok  [2 all 8 digits were lit]
+
+------------------ TEST 3 - LIVE UPDATE ------------------
+ok  [3 new values show within one sweep]
+ok  [3 all 8 digits were lit]
+
 ----------------------------------------------------------------------------------------------
-PASS: seg7_debug - 2 checks
-test/seg7_debug_tb.v:218: $finish called at 986000 (1ps)
+PASS: seg7_debug - 6 checks
+test/seg7_debug_tb.v:238: $finish called at 2306000 (1ps)

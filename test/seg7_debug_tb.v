@@ -211,7 +211,20 @@ module seg7_debug_tb;
         $display("------------------ TEST 2 - MAPPING 89AB.CDEF ------------------");
         pc = 16'h89AB;
         opcode = 16'hCDEF;
-        tick(1)
+        tick(1);
+        scan_check(3 * 8 * CYC_PER_DIGIT); // 3 full sweeps
+        check(bad == 0, "2 every cycle shows the right digit");
+        check(seen == 8'hFF, "2 all 8 digits were lit");
+
+        // ------------- Test 3 - Live update -------------
+        $display("");
+        $display("------------------ TEST 3 - LIVE UPDATE ------------------");
+        pc = 16'hBEEF;
+        opcode = 16'h00E0;
+        tick(1);
+        scan_check(8 * CYC_PER_DIGIT + 2);
+        check(bad == 0, "3 new values show within one sweep");
+        check(seen == 8'hFF, "3 all 8 digits were lit");
 
         // Final result display
         $display("");
