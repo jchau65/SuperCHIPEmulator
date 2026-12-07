@@ -258,20 +258,11 @@ module runner;
       endcase
       gfx_busy = 1'b0;
     end
-
-    // wire       gfx_start;
-    // wire  [2:0]gfx_cmd;
-    // wire  [7:0]gfx_x,gfx_y;
-    // wire  [3:0]gfx_n;
-    // wire [15:0]gfx_i;
-    // wire  [1:0]gfx_plane;
-    // wire       hires;
-    // reg        gfx_busy      = 1'b0;
-    // reg        gfx_collision = 1'b0;
   endtask
 
   integer z = 0;
   integer fd;
+  integer nread;
   reg [7:0]in;
   initial begin
     $display("--- loading memory");
@@ -287,15 +278,16 @@ module runner;
     for (z='h50;z<'h50+'hA0;z=z+1)
       mem[z] = large_font[z];
 
-    z = 'h200;
     fd = $fopen("roms/3-corax+.ch8", "rb");
     if (fd == 0) begin
       $display("failed to load ROM, $fopen returned %d", fd);
       $finish;
     end
+    z = 'h200;
     while (!$feof(fd)) begin
-      z = z + $fread(in, fd);
+      nread = $fread(in, fd);
       mem[z] = in;
+      z = z + nread;
     end
     $fclose(fd);
 
