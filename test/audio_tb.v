@@ -380,6 +380,26 @@ module audio_tb();
         tick(2);
         expect_state(1'bz, 1'b1, 7'd125, ANY_ACC, "12 all-ones within 2 cycles, same counter");
 
+        // ------------ Test 13 - Default CHIP-8 beep ------------
+        $display("");
+        test_num = 13;
+        $display("------------------ TEST 13 - DEFAULT BEEP (00FF @ 64) ------------------");
+        restart_beep(8'd64, {8{16'h00FF}});
+        bad = 0;
+        wait (aud_pwm === 1'bz);
+        // start of the first high stretch
+        t1 = $time;
+        for (i = 0; i < 3; i = i + 1) begin
+            wait (aud_pwm === 1'b0);
+            if (($time - t1) < 1_999_000 || ($time - t1) > 2_001_000) bad = bad + 1; // 8 bits high = 2 ms
+            wait (aud_pwm === 1'bz);
+            t2 = $time;
+            $display("     period %0d = %0d ns", i, t2 - t1);
+            if ((t2 - t1) < 3_999_000 || (t2 - t1) > 4_001_000) bad = bad + 1; // 16 bits = 4ms
+            t1 = t2;
+        end
+        check(bad == 0, "13 250 Hz square wave (4 ms period, 50% duty)");
+
         // Final result display
         $display("");
         $display("----------------------------------------------------------------------------------------------");

@@ -326,8 +326,14 @@ ok   [11 no restart (counter kept going)]
 
 ------------------ TEST 12 - PATTERN CHANGE MID-BEEP ------------------
 ok   [12 playing all-zeros] pwm=0 (exp 0) counter=125 (exp 125) sd=1 (exp 1) acc=172673403 (exp 8589934591)
-ok   [ all-ones within 2 cycles, same counter)] pwm=z (exp z) counter=125 (exp 125) sd=1 (exp 1) acc=173017001 (exp 8589934591)
+ok   [2 all-ones within 2 cycles, same counter] pwm=z (exp z) counter=125 (exp 125) sd=1 (exp 1) acc=173017001 (exp 8589934591)
+
+------------------ TEST 13 - DEFAULT BEEP (00FF @ 64) ------------------
+     period 0 = 3999990 ns
+     period 1 = 4000000 ns
+     period 2 = 3999990 ns
+ok   [13 250 Hz square wave (4 ms period, 50% duty)]
 
 ----------------------------------------------------------------------------------------------
-PASS: audio - 299 checks
-test/audio_tb.v:387: $finish called at 76403326000 (1ps)
+PASS: audio - 300 checks
+test/audio_tb.v:412: $finish called at 90403365000 (1ps)
