@@ -313,6 +313,12 @@ ok   [9 first bit is a full period]
 ok   [9 restart on a carry cycles still at 127] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=515397 (exp 8589934591)
 ok   [9 ... and its first bit is a full period]
 
+------------------ TEST 10 - RESET DURING PLAYBACK ------------------
+ok   [10 playing, 3 bits in] pwm=z (exp z) counter=124 (exp 124) sd=1 (exp 1) acc=14408682 (exp 8589934591)
+ok   [10 silent during reset (tone still 1)] pwm=0 (exp 0) counter=127 (exp 127) sd=1 (exp 1) acc=0 (exp 0)
+ok   [10 restarts at bit 127 after reset] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=8128110 (exp 8589934591)
+ok   [10 first bit after reset is a full period]
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 290 checks
-test/audio_tb.v:326: $finish called at 70704575000 (1ps)
+PASS: audio - 294 checks
+test/audio_tb.v:345: $finish called at 70768115000 (1ps)

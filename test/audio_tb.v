@@ -314,6 +314,25 @@ module audio_tb();
         @(posedge dut.carry);
         check(($time - t_start + 1) / 10 >= 24999 && ($time - t_start + 1) / 10 <= 25001, "9 ... and its first bit is a full period");
 
+        // ------------ Test 10 - Reset during playback -------------
+        $display("");
+        test_num = 10;
+        $display("------------------ TEST 10 - RESET DURING PLAYBACK ------------------");
+        restart_beep(8'd255, {128{1'b1}});
+        next_bit;
+        next_bit;
+        next_bit;
+        expect_state(1'bz, 1'b1, 7'd124, ANY_ACC, "10 playing, 3 bits in");
+        rst = 1'b1;
+        tick(3);
+        expect_state(1'b0, 1'b1, 7'd127, 0, "10 silent during reset (tone still 1)");
+        rst = 1'b0;
+        t_start = $time;
+        tick(3);
+        expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "10 restarts at bit 127 after reset");
+        @(posedge dut.carry);
+        check(($time - t_start + 1) / 10 >= 1585 && ($time - t_start + 1) / 10 <= 1587, "10 first bit after reset is a full period");
+
         // Final result display
         $display("");
         $display("----------------------------------------------------------------------------------------------");
