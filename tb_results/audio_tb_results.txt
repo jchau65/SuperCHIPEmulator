@@ -319,6 +319,11 @@ ok   [10 silent during reset (tone still 1)] pwm=0 (exp 0) counter=127 (exp 127)
 ok   [10 restarts at bit 127 after reset] pwm=z (exp z) counter=127 (exp 127) sd=1 (exp 1) acc=8128110 (exp 8589934591)
 ok   [10 first bit after reset is a full period]
 
+------------------ TEST 11 - PITCH CHANGE MID-BEEP -------------------
+ok   [11 ten bits in at pitch 64] pwm=0 (exp 0) counter=117 (exp 117) sd=1 (exp 1) acc=936035 (exp 8589934591)
+ok   [11 new rate, counter steps by exactly 1]
+ok   [11 no restart (counter kept going)]
+
 ----------------------------------------------------------------------------------------------
-PASS: audio - 294 checks
-test/audio_tb.v:345: $finish called at 70768115000 (1ps)
+PASS: audio - 297 checks
+test/audio_tb.v:374: $finish called at 75893216000 (1ps)

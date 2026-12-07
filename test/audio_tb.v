@@ -167,6 +167,8 @@ module audio_tb();
     real rate;
     real avg64, avg112;
     integer expected_pitch_rom;
+    time t1, t2;
+    integer prev_counter;
     initial begin
         $dumpfile("audio_tb.vcd");
         $dumpvars(0, aud_pwm, tone, rst, audio_pitch, dut.counter, dut.carry);
@@ -332,6 +334,33 @@ module audio_tb();
         expect_state(1'bz, 1'b1, 7'd127, ANY_ACC, "10 restarts at bit 127 after reset");
         @(posedge dut.carry);
         check(($time - t_start + 1) / 10 >= 1585 && ($time - t_start + 1) / 10 <= 1587, "10 first bit after reset is a full period");
+
+        // ------------ Test 11 - Pitch change mid-beep ------------
+        $display("");
+        test_num = 11;
+        $display("------------------ TEST 11 - PITCH CHANGE MID-BEEP -------------------");
+        restart_beep(8'd64, 128'h0);
+        for (i = 0; i < 10; i = i + 1) next_bit;
+        expect_state(1'b0, 1'b1, 7'd117, ANY_ACC, "11 ten bits in at pitch 64");
+        audio_pitch = 8'd112;
+        // change without restarting
+        @(posedge dut.carry);
+        // first gap after the change is mixed, skip it
+        t1 = $time;
+        bad = 0;
+        tick(3);
+        prev_counter = dut.counter;
+        for (i = 0; i < 20; i = i + 1) begin
+            @(posedge dut.carry);
+            t2 = $time;
+            if ((t2 - t1) < 12500 || (t2 - t1) / 10 > 12501) bad = bad + 1;
+            t1 = t2;
+            tick(3);
+            if (dut.counter !== ((prev_counter - 1) & 7'h7F)) bad = bad + 1;
+            prev_counter = dut.counter;
+        end
+        check(bad == 0, "11 new rate, counter steps by exactly 1");
+        check(dut.counter < 7'd117 && dut.counter > 7'd90, "11 no restart (counter kept going)");
 
         // Final result display
         $display("");
