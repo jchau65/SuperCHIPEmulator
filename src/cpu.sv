@@ -56,7 +56,7 @@ module CPU(
   // How fast the sound pattern plays, which dictates the pitch. The rate is 4000 x 2^((pitch - 64)/48) bits per second, so 64 = 4000 bits per second.
   output reg [7:0] audio_pitch,
   // A 128-bit (16 bytes) waveform that the audio module plays one bit at a time while tone is 1.
-  output reg [7:0] audio_pattern[15:0],
+  output reg [127:0] audio_pattern,
   // --- Debug Interface ---
   // The program counter. We can show this on the 7-segment display so we can see where the game is
   output [15:0] dbg_pc,
@@ -146,8 +146,13 @@ module CPU(
 
   // --- For Comparator Opcodes ---
   // is the current key we are checking for pressed
-  wire keypress;
+  wire   keypress;
   assign keypress = keeb[regs[x][3:0]];
+  // the keyboard at the last cycle
+  reg [15:0]past_keeb;
+  // set once a key has been seen pressed. Fx0A finishes when released
+  reg       waitk_held;
+  reg  [3:0]waitk_key; // the key that was pressed
 
   // store the result of comparisons that happen in opcodes
   reg comparator; 
@@ -157,9 +162,8 @@ module CPU(
       16'h4???: comparator = regs[x] != kk; // SKIPNE
       16'h5???: comparator = regs[x] == regs[y]; // SKIPEQ
       16'h9???: comparator = regs[x] != regs[y]; // SKIPNE
-      16'hE?9E: comparator = keypress; // SKP
+      16'hE?9E: comparator =  keypress; // SKP
       16'hE?A1: comparator = ~keypress; // SNP
-      16'hF?0A: comparator = {4'b0000, keeb_last} == regs[x]; // WAITK Vx
       default:  comparator = 1'b0;
     endcase
 
@@ -283,6 +287,8 @@ module CPU(
     // put PC on the bus
     mem_addr <= {4'd0, addr}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
     mem_write_en <= 1'b0; // read!
+    // update keyboard
+    past_keeb <= keeb;
     // next state
     state <= SREADHI;
   endtask
@@ -294,10 +300,6 @@ module CPU(
   task skip_instr;
     // TODO/FIXME known bug: this will fail to skip 0xF000 (LDI) instructions!
     jump_instr(pc + 11'd4);
-  endtask
-
-  task loop_instr;
-    jump_instr(pc);
   endtask
 
   task t_call(input [11:0] addr);
@@ -312,6 +314,8 @@ module CPU(
     // put PC on the bus
     mem_addr <= {4'd0, stack[sp - 1]}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
     mem_write_en <= 1'b0; // read!
+    // update keyboard
+    past_keeb <= keeb;
     // next state
     state <= SREADHI;
   endtask
@@ -325,7 +329,6 @@ module CPU(
     end
   endfunction
 
-  integer aud_rst_i;
   integer reg_rst_i;
   integer rfl_rst_i;
   integer stack_rst_i;
@@ -339,9 +342,8 @@ module CPU(
     gfx_plane_selected <= 2'b01; // select only plane 1, chip-8 default
     hires     <= 1'b0;
 
-    audio_pitch <= 8'h40; // 4000Hz
-    for (aud_rst_i = 0; aud_rst_i < 16; aud_rst_i = aud_rst_i + 1) // :ct:
-      audio_pattern[aud_rst_i] <= 8'h00; // as specified
+    audio_pitch <= 8'd64;
+    audio_pattern <= 128'h00;
 
     for (reg_rst_i = 0; reg_rst_i < 16; reg_rst_i = reg_rst_i + 1)
       regs[reg_rst_i] <= 8'h00;
@@ -366,6 +368,11 @@ module CPU(
     state  <= SREADHI;
     opcode <= 16'h0000;
     fetch_large_argument <= 1'b0;
+
+    waitk_held = 1'b0;
+    waitk_key = 4'b0;
+
+    past_keeb <= keeb;
 
     lw_offset     <= 4'h0;
   end else if (~halted) begin
@@ -430,10 +437,18 @@ module CPU(
               next_instr();
           // Fx0A - WAITK Vx
           16'hF?0A:
-            if (comparator)
-              next_instr();
-            else
-              loop_instr();
+            if (waitk_held) begin
+              if (keeb[waitk_key] == 1'b0) begin
+                waitk_held = 1'b0;
+                jump_instr(pc); // pc changed in lower branch
+              end
+              // if keyboard contains any new keys that it did not
+              // contain before, a key must have been pressed
+            end else if (|(keeb ^ (past_keeb & keeb))) begin
+              waitk_held = 1'b1;
+              waitk_key  = keeb_last;
+              pc <= pc + 12'd2; // for parity with emulator
+            end // implicitly loops because state is not changed!
 
           // 6XKK => LOAD X<=KK
           // 7XKK => ADD X<=X+KK - does NOT set VF!!
@@ -547,7 +562,8 @@ module CPU(
       end
       // -- F002 p2 LDAUD2 // mem_read_data is set
       SCOMP_LD_LAUD2: begin
-        audio_pattern[lr_offset] <= mem_read_data;
+        // convert byte index to bit slice
+        audio_pattern[127 - 8*lr_offset -: 8] <= mem_read_data;
         ld_loop();
         if (lw_offset < lw_end_offset)
           state <= SCOMP_LD_LFMEM;
