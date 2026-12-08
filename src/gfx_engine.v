@@ -52,17 +52,6 @@ module gfx_engine (
 
     reg [3:0] state;
 
-    // The CPU runs on the slower tick_fsm clock, so `start` stays high for a whole
-    // tick_fsm period (~100 clk cycles). React only to its rising edge, otherwise a
-    // short command finishes, sees start still high, and runs again (a sprite drawn
-    // twice XORs itself away).
-    reg start_prev;
-    wire start_rise = start & ~start_prev;
-    always @(posedge clk) begin
-        if (rst) start_prev <= 1'b0;
-        else     start_prev <= start;
-    end
-
     // Internal Registers 
     // Saved CPU inputs
     reg [2:0] saved_cmd;
@@ -220,7 +209,7 @@ module gfx_engine (
 
                     busy <= 1'b0;
 
-                    if (start_rise) begin
+                    if (start) begin
 
                         busy <= 1'b1;
                         collision <= 1'b0;
