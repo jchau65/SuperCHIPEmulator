@@ -5,21 +5,23 @@
 // Besides wiring every module together, this file owns the "glue" logic:
 //   - reset: synchronize + debounce CPU_RESETN -> sys_rst_n,
 //            and cpu_rst_n = sys_rst_n & load_done
-//   - enable pulses (all one clk cycle wide, everything runs on the 100 MHz clock):
-//       pix_en        25 MHz pixel rate for VGA (1 cycle in 4)
-//       tick_fsm      CPU FSM step enable (tied high: the FSM steps every clock)
-//       tick_en_instr CPU instruction rate, selectable with SW[6:5]
-//       tick_60hz     timer rate, 60 Hz
+//   - clocking (clk_gen.v): everything runs on the 100 MHz clock EXCEPT the CPU,
+//            which is clocked by tick_fsm (1 MHz). clk_gen also makes
+//            tick_en_instr (instructions per 60 Hz frame) and tick_en_60hz (timers).
 //   - rand: free-running 16-bit LFSR
 //   - switches -> game_sel / palette_sel / speed, status -> LEDs
 //
 // Switches (all 2-FF synchronized, since they're asynchronous to clk):
-//   SW[2:0]  game select (read by mem.v once, when reset is released)
+//   SW[2:0]  game select (read by sd_bootloader when reset is released)
 //   SW[4:3]  palette select
-//   SW[6:5]  CPU speed: 00 = 500, 01 = 1000, 10 = 10,000, 11 = 60,000 instr/s
+//   SW[6:5]  CPU speed in instructions per frame (60 frames/s):
+//            00 = whatever the ROM loader says (default 20), 01 = 30, 10 = 200, 11 = 1000
 //
-// Reset polarity: the spec uses active-low rst_n. ps2_keypad and audio use an
-// active-high rst, so they get the inverted signal here.
+// Reset polarity: the spec uses active-low rst_n. The CPU, gfx_engine, vga_sync,
+// ps2_keypad and audio use an active-high reset, so they get the inverted signal here.
+//
+// Memory path: SD card -> spi_master -> sd_controller -> sd_bootloader -> RAM (port A)
+// until load_done, then the CPU owns RAM port A. gfx_engine reads sprites on port B.
 
 `timescale 1ns / 1ps
 
@@ -42,7 +44,13 @@ module console_top #(
     output wire [6:0]  SEG,
     output wire        DP,
     output wire [7:0]  AN,
-    output wire [15:0] LED
+    output wire [15:0] LED,
+    // microSD slot, SPI mode
+    output wire        SD_RESET,       // slot power, active low (held at 0 = powered)
+    output wire        SD_SCK,         // SPI clock
+    output wire        SD_CMD,         // SPI MOSI
+    input  wire        SD_DAT0,        // SPI MISO
+    output wire        SD_DAT3         // SPI chip select, active low
 );
 
     wire clk = CLK100MHZ;
@@ -100,46 +108,20 @@ module console_top #(
         pix_en  <= (pix_cnt == 2'd3);
     end
 
-    // tick_fsm: the CPU FSM steps every clock; tick_en_instr sets the game speed
-    wire tick_fsm = 1'b1;
+    // CPU clock + instruction/timer enables
+    wire [15:0] loader_ipf;                // instructions per frame chosen by sd_bootloader
+    wire [15:0] ipf =
+        (speed_sel == 2'd0) ? loader_ipf :
+        (speed_sel == 2'd1) ? 16'd30     :
+        (speed_sel == 2'd2) ? 16'd200    :
+                              16'd1000;
+    wire tick_fsm, tick_en_instr, tick_60hz, cpu_fetch;
 
-    // tick_en_instr: period depends on SW[6:5]
-    // (continuous assign, NOT always @(*): an always @(*) block only runs when
-    // one of its inputs changes. speed_sel starts at 0 and may never change in
-    // simulation, so the block would never run and instr_limit would stay X.
-    // Hardware wouldn't care, but the simulation would hang.)
-    wire [17:0] instr_limit =
-        (speed_sel == 2'd0) ? CLK_HZ / 500   - 1 :    // 199,999
-        (speed_sel == 2'd1) ? CLK_HZ / 1000  - 1 :    //  99,999
-        (speed_sel == 2'd2) ? CLK_HZ / 10000 - 1 :    //   9,999
-                              CLK_HZ / 60000 - 1;     //   1,665 (~60,024/s)
-    reg [17:0] instr_cnt = 0;
-    reg        tick_en_instr = 1'b0;
-    always @(posedge clk) begin
-        // ">=" not "==": if the speed switch drops the limit below the current
-        // count, "==" would never match and the CPU would stall for 2^18 cycles
-        if (instr_cnt >= instr_limit) begin
-            instr_cnt     <= 0;
-            tick_en_instr <= 1'b1;
-        end else begin
-            instr_cnt     <= instr_cnt + 1'b1;
-            tick_en_instr <= 1'b0;
-        end
-    end
-
-    // tick_60hz: 100 MHz / 60 = 1,666,666.67 -> 1,666,667 cycles (59.99998 Hz)
-    localparam TICK60_LIMIT = (CLK_HZ + 30) / 60 - 1;
-    reg [20:0] t60_cnt = 0;
-    reg        tick_60hz = 1'b0;
-    always @(posedge clk) begin
-        if (t60_cnt == TICK60_LIMIT) begin
-            t60_cnt   <= 0;
-            tick_60hz <= 1'b1;
-        end else begin
-            t60_cnt   <= t60_cnt + 1'b1;
-            tick_60hz <= 1'b0;
-        end
-    end
+    clk_gen #(.CLK_HZ(CLK_HZ)) u_clk_gen (
+        .clk(clk), .sys_rst_n(sys_rst_n), .load_done(load_done),
+        .rom_ipf(ipf), .cpu_fetch(cpu_fetch),
+        .tick_fsm(tick_fsm), .tick_en_instr(tick_en_instr), .tick_en_60hz(tick_60hz)
+    );
 
     // =================================================================
     // rand: 16-bit Galois LFSR, x^16 + x^14 + x^13 + x^11 + 1
@@ -151,7 +133,12 @@ module console_top #(
     reg [15:0] lfsr = 16'hACE1;
     always @(posedge clk)
         lfsr <= lfsr[0] ? (lfsr >> 1) ^ 16'hB400 : (lfsr >> 1);
-    wire [7:0] rand_num = lfsr[7:0];   // "rand" is a SystemVerilog keyword, so the spec name had to change
+    // The CPU samples rand on tick_fsm's rising edge, so only update the copy it
+    // sees while tick_fsm is high: it is then stable when tick_fsm rises.
+    reg [7:0] rand_num = 8'h00;            // "rand" is a SystemVerilog keyword, so the spec name had to change
+    always @(posedge clk)
+        if (tick_fsm)
+            rand_num <= lfsr[7:0];
 
     // =================================================================
     // Module wiring
@@ -165,6 +152,19 @@ module console_top #(
     wire [7:0]  cpu_mem_rdata, cpu_mem_wdata;
     wire        cpu_mem_we;
 
+    // SD loader -> memory
+    wire        load_we;
+    wire [15:0] load_addr;
+    wire [7:0]  load_data;
+
+    // sd_bootloader <-> sd_controller <-> spi_master
+    wire        card_ready, sd_read_start, sector_busy, data_byte_en, sector_done;
+    wire [31:0] target_lba;
+    wire [9:0]  data_byte_idx;
+    wire [7:0]  data_byte;
+    wire        spi_init_mode, spi_start, spi_busy;
+    wire [7:0]  spi_tx_byte, spi_rx_byte;
+
     // CPU -> graphics
     wire        gfx_start, hires, gfx_busy, gfx_collision;
     wire [2:0]  gfx_cmd;
@@ -175,10 +175,18 @@ module console_top #(
 
     // CPU -> audio / debug / status
     wire [7:0]   audio_pitch;
-    wire [127:0] audio_pattern;
+    wire [7:0]   audio_bytes [15:0];       // the CPU keeps the pattern as 16 bytes
+    wire [127:0] audio_pattern;            // audio.v wants it flat, first byte in bits 127:120
     wire         sound_on;
     wire [15:0]  dbg_pc, dbg_opcode;
     wire         halted, bad_opcode;
+
+    genvar ab;
+    generate
+        for (ab = 0; ab < 16; ab = ab + 1) begin : g_audio_pack
+            assign audio_pattern[127 - 8*ab -: 8] = audio_bytes[ab];
+        end
+    endgenerate
 
     // graphics <-> memory / framebuffer
     wire [15:0] gfx_mem_addr;
@@ -196,30 +204,60 @@ module console_top #(
         .keeb(keeb), .keeb_last(keeb_last)
     );
 
-    cpu_core u_cpu (
-        .clk(clk), .rst_n(cpu_rst_n), .sys_rst_n(sys_rst_n),
+    CPU u_cpu (
         .tick_fsm(tick_fsm), .tick_en_instr(tick_en_instr), .tick_en_60hz(tick_60hz),
-        .keeb(keeb), .keeb_last(keeb_last), .rand_num(rand_num),
+        .reset(~cpu_rst_n), .sys_reset(~sys_rst_n),
+        .keeb(keeb), .keeb_last(keeb_last), .rand_src(rand_num), .tone(sound_on),
         .mem_addr(cpu_mem_addr), .mem_read_data(cpu_mem_rdata),
         .mem_write_data(cpu_mem_wdata), .mem_write_en(cpu_mem_we),
         .gfx_start(gfx_start), .gfx_cmd(gfx_cmd), .gfx_x(gfx_x), .gfx_y(gfx_y),
         .gfx_n(gfx_n), .gfx_i(gfx_i), .gfx_plane(gfx_plane), .hires(hires),
         .gfx_busy(gfx_busy), .gfx_collision(gfx_collision),
-        .audio_pitch(audio_pitch), .audio_pattern(audio_pattern),
-        .sound_on(sound_on),           // NEW: timers.v lives inside cpu_core
+        .audio_pitch(audio_pitch), .audio_pattern(audio_bytes),
         .dbg_pc(dbg_pc), .dbg_opcode(dbg_opcode),
-        .halted(halted), .bad_opcode(bad_opcode)
+        .halted(halted), .bad_opcode(bad_opcode), .dbg_cycle_done(cpu_fetch),
+        // register/stack dumps are for the fuzz runner only
+        .dbg_regs(), .dbg_saved_regs(), .dbg_i(), .dbg_sp(), .dbg_stack(),
+        .dbg_tmdelay_val(), .dbg_tmsound_val()
     );
 
-    mem u_mem (
-        .clk(clk), .sys_rst_n(sys_rst_n), .game_sel(game_sel), .load_done(load_done),
+    RAM u_ram (
+        .clk(clk), .sys_rst_n(sys_rst_n), .load_done(load_done),
+        .load_we(load_we), .load_addr(load_addr), .load_data(load_data),
         .cpu_addr(cpu_mem_addr), .cpu_write_data(cpu_mem_wdata),
         .cpu_write_en(cpu_mem_we), .cpu_read_data(cpu_mem_rdata),
         .gfx_addr(gfx_mem_addr), .gfx_read_data(gfx_mem_rdata)
     );
 
+    sd_bootloader u_loader (
+        .clk(clk), .sys_rst_n(sys_rst_n), .game_sel(game_sel), .load_done(load_done),
+        .rom_colors(),                     // per-ROM palette: not used yet, video_out has fixed palettes
+        .rom_ipf(loader_ipf), .rom_extra_flags(),
+        .load_we(load_we), .load_addr(load_addr), .load_data(load_data),
+        .card_ready(card_ready), .read_start(sd_read_start), .target_lba(target_lba),
+        .sector_busy(sector_busy), .data_byte_en(data_byte_en),
+        .data_byte_idx(data_byte_idx), .data_byte(data_byte), .sector_done(sector_done)
+    );
+
+    sd_controller u_sd (
+        .clk(clk), .sys_rst_n(sys_rst_n), .card_ready(card_ready),
+        .read_start(sd_read_start), .target_lba(target_lba),
+        .sector_busy(sector_busy), .data_byte_en(data_byte_en),
+        .data_byte_idx(data_byte_idx), .data_byte(data_byte), .sector_done(sector_done),
+        .init_mode(spi_init_mode), .spi_start(spi_start), .spi_tx_byte(spi_tx_byte),
+        .spi_busy(spi_busy), .spi_rx_byte(spi_rx_byte),
+        .sd_cs_n(SD_DAT3), .sd_reset(SD_RESET)
+    );
+
+    spi_master u_spi (
+        .clk(clk), .sys_rst_n(sys_rst_n), .init_mode(spi_init_mode),
+        .tx_start(spi_start), .tx_byte(spi_tx_byte),
+        .busy(spi_busy), .byte_done(), .rx_byte(spi_rx_byte),
+        .sd_sclk(SD_SCK), .sd_mosi(SD_CMD), .sd_miso(SD_DAT0)
+    );
+
     gfx_engine u_gfx (
-        .clk(clk), .rst_n(cpu_rst_n),
+        .clk(clk), .rst(~cpu_rst_n),
         .start(gfx_start), .cmd(gfx_cmd), .x(gfx_x), .y(gfx_y), .n(gfx_n),
         .i_addr(gfx_i), .hires(hires), .plane(gfx_plane),
         .busy(gfx_busy), .collision(gfx_collision),
@@ -236,7 +274,7 @@ module console_top #(
     );
 
     vga_sync u_vga_sync (
-        .clk(clk), .rst_n(sys_rst_n), .pix_en(pix_en),
+        .clk(clk), .rst(~sys_rst_n), .pix_en(pix_en),
         .hcount(hcount), .vcount(vcount), .video_on(video_on),
         .hsync_n(hsync_n), .vsync_n(vsync_n)
     );
@@ -265,6 +303,6 @@ module console_top #(
     // =================================================================
     // Status LEDs
     // =================================================================
-    assign LED = {11'b0, bad_opcode, halted, sound_on, hires, load_done};
+    assign LED = {10'b0, card_ready, bad_opcode, halted, sound_on, hires, load_done};
 
 endmodule

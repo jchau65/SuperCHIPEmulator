@@ -2,6 +2,14 @@
 // provides 65,536 bytes of byte-addressed storage across 0000-FFFF,
 // arbitrating sd_loader writes during boot and cpu writes once load_done is 1,
 // with 1-cycle synchronous read ports for cpu and graphics
+//
+// Written as a simple dual-port RAM so Vivado can map it onto block RAM:
+//   port A: one address (loader while !load_done, CPU after), read + write
+//   port B: graphics, read only
+// (The old version wrote at load_addr but read at cpu_addr, i.e. three addresses,
+//  which block RAM can't do.)
+//
+// 0x000-0x0EF is preloaded with the fonts from font.mem (see src/cpu_lut.v for the layout).
 
 module RAM (
     // Clocks, reset, and loader handshake
@@ -28,18 +36,21 @@ module RAM (
     // 64 KB byte-addressed backing array spanning addresses 16'h0000..16'hFFFF
     reg [7:0] mem [0:65535];
 
-    // Synchronous write arbitration and 1-cycle synchronous read ports
-    always @(posedge clk) begin
-        // Branch A: Loader write takes priority while !load_done so ROM image loads cleanly
-        if (!load_done && load_we) begin
-            mem[load_addr] <= load_data;
-        // Branch B: CPU runtime write runs only after reset release and load_done == 1
-        end else if (sys_rst_n && load_done && cpu_write_en) begin
-            mem[cpu_addr] <= cpu_write_data;
-        end
+    initial $readmemh("font.mem", mem, 16'h0000, 16'h00EF);
 
-        // Branch C: Unconditional 1-cycle synchronous reads for CPU and graphics ports
-        cpu_read_data <= mem[cpu_addr];
+    // Port A: loader owns it until load_done, then the CPU
+    wire [15:0] addr_a = load_done ? cpu_addr       : load_addr;
+    wire [7:0]  data_a = load_done ? cpu_write_data : load_data;
+    wire        we_a   = load_done ? (sys_rst_n && cpu_write_en) : load_we;
+
+    always @(posedge clk) begin
+        if (we_a)
+            mem[addr_a] <= data_a;
+        cpu_read_data <= mem[addr_a];
+    end
+
+    // Port B: graphics, read only
+    always @(posedge clk) begin
         gfx_read_data <= mem[gfx_addr];
     end
 
