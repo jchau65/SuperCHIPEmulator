@@ -1,0 +1,32 @@
+// built-in demo ROM for board bring-up without an SD card (console_top BOOT_FROM_SD = 0)
+// draws hex digits 0-F (small font), then waits for a key, shows it in the big font and beeps
+// loaded at 0x200 by ram.v ($readmemh with a start address, so no @ line needed)
+60 00   // 200: 6000
+61 01   // 202: 6101
+62 01   // 204: 6201
+F0 29   // 206: F029
+D1 25   // 208: D125
+71 05   // 20A: 7105
+70 01   // 20C: 7001
+30 08   // 20E: 3008
+12 16   // 210: 1216
+61 01   // 212: 6101
+72 07   // 214: 7207
+30 10   // 216: 3010
+12 06   // 218: 1206
+63 10   // 21A: 6310
+64 14   // 21C: 6414
+67 00   // 21E: 6700
+68 00   // 220: 6800
+F5 0A   // 222: F50A
+38 01   // 224: 3801
+12 2C   // 226: 122C
+F7 30   // 228: F730
+D3 4A   // 22A: D34A
+F5 30   // 22C: F530
+D3 4A   // 22E: D34A
+87 50   // 230: 8750
+68 01   // 232: 6801
+66 08   // 234: 6608
+F6 18   // 236: F618
+12 22   // 238: 1222

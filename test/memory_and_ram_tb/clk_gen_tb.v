@@ -20,6 +20,7 @@ module clk_gen_tb;
 
     // counters for monitoring instruction enables and 60 hz ticks
     reg         tick_fsm_prev;
+    reg         tick_60_prev;  // tick_en_60hz is held for a whole tick_fsm period, so count its rising edges
     integer     instr_en_cnt;
     integer     frame_60hz_cnt;
 
@@ -32,6 +33,7 @@ module clk_gen_tb;
         .clk(clk),
         .sys_rst_n(sys_rst_n),
         .load_done(load_done),
+        .cpu_fetch(1'b1),     // count every enabled tick_fsm edge, as if the cpu is always ready to fetch
         .rom_ipf(rom_ipf),
         .tick_fsm(tick_fsm),
         .tick_en_instr(tick_en_instr),
@@ -45,13 +47,15 @@ module clk_gen_tb;
     always @(posedge clk) begin
         if (!sys_rst_n) begin
             tick_fsm_prev <= 1'b0;
+            tick_60_prev  <= 1'b0;
             instr_en_cnt  <= 0;
             frame_60hz_cnt <= 0;
         end else begin
             tick_fsm_prev <= tick_fsm;
+            tick_60_prev  <= tick_en_60hz;
             if (~tick_fsm_prev && tick_fsm && tick_en_instr)
                 instr_en_cnt <= instr_en_cnt + 1;
-            if (tick_en_60hz)
+            if (tick_en_60hz && ~tick_60_prev)
                 frame_60hz_cnt <= frame_60hz_cnt + 1;
         end
     end
@@ -80,8 +84,9 @@ module clk_gen_tb;
         @(posedge clk);
         load_done <= 1'b1;
         instr_en_cnt <= 0;
+        wait (tick_en_60hz == 1'b0);
         wait (tick_en_60hz == 1'b1);
-        @(posedge clk);
+        repeat (2) @(posedge clk); // let the edge counters above catch up
         if (instr_en_cnt > 20) begin
             $display("fail: exceeded rom_ipf budget of 20 (got=%0d)", instr_en_cnt);
             $fatal(1);
@@ -90,8 +95,9 @@ module clk_gen_tb;
         // test high-ipf setting (500 ipf) across another 60 hz frame
         rom_ipf      <= 16'd500;
         instr_en_cnt <= 0;
+        wait (tick_en_60hz == 1'b0);
         wait (tick_en_60hz == 1'b1);
-        @(posedge clk);
+        repeat (2) @(posedge clk); // let the edge counters above catch up
         if (frame_60hz_cnt < 2) begin
             $display("fail: expected at least two 60hz ticks (got=%0d)", frame_60hz_cnt);
             $fatal(1);

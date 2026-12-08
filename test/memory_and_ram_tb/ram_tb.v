@@ -26,7 +26,7 @@ module ram_tb;
     wire [7:0] gfx_read_data;
 
     // instantiate ram_64k under test
-    ram_64k uut (
+    RAM uut (
         .clk(clk),
         .sys_rst_n(sys_rst_n),
         .load_done(load_done),
