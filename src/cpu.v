@@ -184,7 +184,7 @@ module CPU(
   // --- Debug Interface ---
   assign dbg_pc = {4'd0, pc};
   assign dbg_opcode = opcode;
-  assign dbg_cycle_done = state == SREADHI;
+  assign dbg_cycle_done = state == SREADHI && !fetch_large_argument;
   assign dbg_regs = regs;
   assign dbg_saved_regs = saved_regs;
   assign dbg_i = i;
@@ -241,8 +241,12 @@ module CPU(
     endcase
   // offsets
   reg [3:0]lw_offset;
-  wire [3:0]lr_offset;
-  assign lr_offset = lw_read_direction ? lw_offset : 4'd15 - lw_offset;
+  reg [3:0]lr_offset;
+  always @(*)
+    casez (opcode)
+      16'h5??2, 16'h5??3: lr_offset = lw_read_direction ? x - lw_offset : x + lw_offset; 
+      default: lr_offset = lw_offset;
+    endcase
   wire [15:0]mem_offset;
   assign mem_offset = i + {12'd0, lw_offset};
 
@@ -382,7 +386,7 @@ module CPU(
       SREADHI: begin
         gfx_start <= 1'b0; // end gfx op
         // read in high byte, if we are ready to proceed
-        if (tick_en_instr) begin
+        if (tick_en_instr || fetch_large_argument) begin
           opcode[8+:8] <= mem_read_data;
           mem_addr <= {4'd0, pc} + 1; // read the second (lower) byte
           state <= SREADLO;
@@ -393,6 +397,8 @@ module CPU(
         opcode[0+:8] <= mem_read_data;
         // -- S1B --
         if (fetch_large_argument) begin
+          fetch_large_argument <= 1'b0;
+          opcode <= 16'hF000; // cursed (prob only for partiy with emulator)
           // phase II of 0xF000 `LDI long`
           i <= {opcode[8+:8], mem_read_data};
           next_instr();
@@ -530,7 +536,7 @@ module CPU(
       SCOMP_LD_LFMEM: begin
         mem_addr <= mem_offset;
         casez (opcode)
-          16'hF?65, 16'hF??3: state <= SCOMP_LD_LWREG;
+          16'hF?65, 16'h5??3: state <= SCOMP_LD_LWREG;
           16'hF002: state <= SCOMP_LD_LAUD2;
           default;
         endcase
@@ -540,7 +546,7 @@ module CPU(
       SCOMP_LD_LWREG: begin
         regs[lr_offset] <= opcode ==? 16'hF?85 ? saved_regs[x] : mem_read_data;
         ld_loop();
-        if (lw_offset < lw_end_offset && opcode ==? 16'hF?65 || opcode ==? 16'hF??3)
+        if (lw_offset < lw_end_offset && (opcode ==? 16'hF?65 || opcode ==? 16'h5??3))
           state <= SCOMP_LD_LFMEM;
       end
       // --- Fx75 (SFLAG)
