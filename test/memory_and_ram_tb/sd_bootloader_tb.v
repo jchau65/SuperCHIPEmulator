@@ -50,6 +50,7 @@ module sd_bootloader_tb;
     reg [7:0]            rx_byte_next;
     reg [31:0]           req_lba_next;
     reg [2:0]            card_bit_cnt;
+    wire [2:0]           miso_bit_sel;
     reg [7:0]            cmd_byte0;
     reg [7:0]            cmd_arg1;
     reg [7:0]            cmd_arg2;
@@ -63,6 +64,8 @@ module sd_bootloader_tb;
     reg [9:0]            block_idx;
     reg [1:0]            crc_idx;
     reg [1:0]            sector_kind;
+
+    assign miso_bit_sel = 3'd7 - card_bit_cnt;
 
     spi_master u_spi (
         .clk(clk),
@@ -290,9 +293,9 @@ module sd_bootloader_tb;
         end else if (send_block && token_pending && card_bit_cnt == 3'd0) begin
             sd_miso <= 1'b0;
         end else if (send_block && !token_pending && block_idx <= 10'd512) begin
-            sd_miso <= card_tx_shift[3'd7 - card_bit_cnt];
+            sd_miso <= card_tx_shift[miso_bit_sel];
         end else if (send_tail) begin
-            sd_miso <= tail_shift[3'd7 - card_bit_cnt];
+            sd_miso <= tail_shift[miso_bit_sel];
         end else if (cmd_cnt == 3'd0 && card_bit_cnt == 3'd0) begin
             case (cmd_byte0[5:0])
                 6'd0,
