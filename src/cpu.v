@@ -140,26 +140,28 @@ module CPU(
   // WARNING: tm*_load must only be kept high through ONE CYCLE! failing to do this can cause problems
 
   // delay timer
-  wire [7:0]tmdelay_val;
-  reg tmdelay_load;
-  CPU_Timer tmdelay(
-    .in(regs[x]),
-    .clock(tick_fsm),
-    .reset(reset || sys_reset),
-    .decrement(tick_en_60hz),
-    .load(tmdelay_load), // <-- only diff in input between the two timers
-    .timer(tmdelay_val), .active()
-  );
-  // sound timer
-  reg tmsound_load;
-  CPU_Timer tmsound(
-    .in(regs[x]),
-    .clock(tick_fsm),
-    .reset(reset || sys_reset),
-    .decrement(tick_en_60hz),
-    .load(tmsound_load), // <-- only diff in input between the two timers
-    .timer(dbg_tmsound_val), .active(tone)
-  );
+  reg [7:0]dt;
+  reg [7:0]st;
+  assign tone = st > 8'h1;
+  // reg tmdelay_load;
+  // CPU_Timer tmdelay(
+  //   .in(regs[x]),
+  //   .clock(tick_fsm),
+  //   .reset(reset || sys_reset),
+  //   .decrement(tick_en_60hz),
+  //   .load(tmdelay_load), // <-- only diff in input between the two timers
+  //   .timer(tmdelay_val), .active()
+  // );
+  // // sound timer
+  // reg tmsound_load;
+  // CPU_Timer tmsound(
+  //   .in(regs[x]),
+  //   .clock(tick_fsm),
+  //   .reset(reset || sys_reset),
+  //   .decrement(tick_en_60hz),
+  //   .load(tmsound_load), // <-- only diff in input between the two timers
+  //   .timer(dbg_tmsound_val), .active(tone)
+  // );
 
   // --- BCD ENCODER ---
   // as legally required
@@ -211,7 +213,8 @@ module CPU(
   assign dbg_i = i;
   assign dbg_stack = stack;
   assign dbg_sp = sp;
-  assign dbg_tmdelay_val = tmdelay_val;
+  assign dbg_tmdelay_val = dt;
+  assign dbg_tmsound_val = st;
 
   // --- Graphics ---
   wire [15:0]char_addr;
@@ -268,8 +271,11 @@ module CPU(
 
   task ld_loop;
     lw_offset <= lw_offset + 4'd1;
-    if (lw_offset >= lw_end_offset)
+    if (lw_offset >= lw_end_offset) begin
+      if (opcode ==? 16'hF?65 || opcode ==? 16'hF?55)
+        i <= i + {12'd0, x} + 16'd1;
       state <= SCOMP_LD_LDONE;
+    end
   endtask
 
   // --- States ---
@@ -338,6 +344,15 @@ module CPU(
     state <= SREADHI;
   endtask
 
+  function [7:0]sat_dec8_if(input[7:0]a, input cond);
+    begin
+      if (cond)
+        sat_dec8_if = |a ? a - 1 : 8'd0;
+      else
+        sat_dec8_if = a;
+    end
+  endfunction
+
   integer aud_rst_i;
   integer reg_rst_i;
   integer rfl_rst_i;
@@ -373,8 +388,8 @@ module CPU(
     pc <= 11'h0100; // 12'h200 with LSB dropped
     i  <= 16'h0000;
 
-    tmdelay_load <= 1'b0;
-    tmsound_load <= 1'b0;
+    dt <= 8'h0;
+    st <= 8'h0;
 
     state  <= SREADHI;
     opcode <= 16'h0000;
@@ -382,12 +397,12 @@ module CPU(
 
     lw_offset     <= 4'h0;
   end else if (~halted) begin
+    // handle timers AND timer instructions
+    dt <= sat_dec8_if((state == SCOMP_START && opcode ==? 16'hF?15) ? regs[x] : dt, tick_en_60hz);
+    st <= sat_dec8_if((state == SCOMP_START && opcode ==? 16'hF?18) ? regs[x] : st, tick_en_60hz);
     // normal execution
     casez (state)
       SREADHI: begin
-        // end past operations
-        tmdelay_load <= 1'b0; // stop loading timers
-        tmsound_load <= 1'b0;
         gfx_start <= 1'b0; // end gfx op
         // read in high byte, if we are ready to proceed
         if (tick_en_instr) begin
@@ -459,11 +474,11 @@ module CPU(
             next_instr();
           end
           // Fx07 - LD Vx, DT
-          16'hF?07: begin regs[x] <= tmdelay_val; next_instr(); end
+          16'hF?07: begin regs[x] <= dt; next_instr(); end
 
           // Fx15 - LD DT, Vx
           // Fx18 - LD ST, Vx
-          16'hF?15, 16'hF?18: begin tmdelay_load <= 1'b1; next_instr(); end
+          16'hF?15, 16'hF?18: begin next_instr(); end
           // pitch := vx (0xFX3A) set the audio pattern playback rate to 4000*2^((vx-64)/48)Hz.
           16'hF?3A: begin audio_pitch  <= regs[x]; next_instr(); end
 
@@ -530,7 +545,7 @@ module CPU(
         if (opcode ==? 16'hF?33)
           mem_write_data <= {4'b0, vx_as_bcd[lr_offset[1:0]]};
         else
-          mem_write_data <= regs[x];
+          mem_write_data <= regs[lr_offset];
         ld_loop();
       end
       // Fx65/5xy3 (LFMEM) (same as for F002)

@@ -22,7 +22,7 @@ module CPU_Timer(
   always @(posedge clock) if (reset)
     timer <= 8'h00;
   else
-    timer <= |inp_next && decrement ? inp_next - 1 : 8'h00;
+    timer <= decrement ? inp_next - 1 : load ? in: 8'h00;
 
   assign active = timer > 8'h1; // Tone will only respond to values greater than x1
 endmodule
