@@ -181,7 +181,7 @@ module CPU(
 
   // --- Graphics ---
   wire [15:0]char_addr;
-  CPU_CHAR_ADDR_LUT lu1(.hex_char(regs[x][3:0]), .hires(opcode ==? 16'hF?30), .address(char_addr));
+  CPU_CHAR_ADDR ca1(.hex_char(regs[x][3:0]), .hires(opcode ==? 16'hF?30), .address(char_addr));
   // GFX plane selected by opcodes.
   reg [1:0] gfx_plane_selected;
   // the plane as seen by the GPU may be overridden for resolution changes
