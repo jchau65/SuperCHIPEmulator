@@ -26,8 +26,15 @@ module gfx_engine_tb(
     // Use the real framebuffer, including its one-clock read delay.
     reg [12:0] scan_addr = 0;
     wire [1:0] scan_read_data;
-    framebuffer fb (clk, draw_addr, draw_write_en, draw_write_data, draw_read_data, scan_addr, 
-    scan_read_data);
+    framebuffer fb (
+        .clk(clk), 
+        .draw_addr(fb_addr), 
+        .draw_write_en(fb_write_en), 
+        .draw_write_data(fb_write_dat), 
+        .draw_read_data(fb_read_data), 
+        .scan_addr(scan_addr), 
+        .scan_read_data(scan_read_data)
+        );
 
     // Mock the CPU's sprite RAM. No CPU or mem.v required.
     reg [7:0] sprite_ram [0:65535];
