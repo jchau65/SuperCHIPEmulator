@@ -33,13 +33,13 @@ module CPU(
   // 3 → SCROLL RIGHT
   // 4 → SCROLL LEFT
   // 5 → SCROLL UP (XO-CHIP only)
-  output [2:0] gfx_cmd,
+  output reg [2:0] gfx_cmd,
   // Value of VX/VY label: which is where the sprite’s left edge goes
   output [7:0] gfx_x, gfx_y,
   // For DRAW: dictates how many rows tall the sprite is (1-15; 0 means a 16x16 sprite, 1-15 means N rows and 8 wide). This is how the original CHIP-8 sprite works
   // SUPER CHIP does 8x16 in lo-res mode when gfx_n is 0
   // For SCROLL DOWN/UP: dictates how many rows to scroll
-  output [3:0] gfx_n,
+  output reg [3:0] gfx_n,
   // Value of I: the memory address of the sprite’s first byte. 16 bits for XO-CHIP
   output [15:0] gfx_i,
   // Dictates which color layer(s) a command affects. Bit 0 = plane 1, bit 1 = plane 2.
@@ -92,19 +92,15 @@ module CPU(
   reg [3:0]sp; // this is the NUMBER OF ITEMS currently on the stack. stack_top @ sp-1
 
   // --- ALU ---
-  // 6XKK => LOAD X<=KK
-  // 7XKK => ADD X<=X+KK
-  // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
-  // cXKK => RNG Vx<=RAND&KK
   reg [7:0]alu_x;
   reg [7:0]alu_y;
   reg [3:0]alu_op;
   always @(*)
     casez (opcode)
-      16'h6???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h0}; // COPY   KK
-      16'h7???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h4}; // ADD VX+KK - does NOT set VF!!
+      16'h6???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h0};   // COPY   KK
+      16'h7???: {alu_x, alu_y, alu_op} = {regs[x], kk, 4'h4};   // ADD VX+KK - does NOT set VF!!
       16'h8???: {alu_x, alu_y, alu_op} = {regs[x], regs[y], n}; // OP VX VY
-      16'hC???: {alu_x, alu_y, alu_op} = {rand_src, kk, 4'h2}; // AND RAND&KK
+      16'hC???: {alu_x, alu_y, alu_op} = {rand_src, kk, 4'h2};  // AND RAND&KK
       default:  {alu_x, alu_y, alu_op} = 20'd0;
     endcase
   wire [7:0]alu_result;
@@ -121,11 +117,8 @@ module CPU(
 
   // --- Timers ---
   // Timers. when set to nonzero, they shall count down at a rate of 60Hz
-  // WARNING: tm*_load must only be kept high through ONE CYCLE! failing to do this can cause problems
-
-  // delay timer
-  reg [7:0]dt;
-  reg [7:0]st;
+  reg [7:0]dt; // delay
+  reg [7:0]st; // sound
   assign tone = st > 8'h1;
 
   // --- BCD ENCODER ---
@@ -154,12 +147,10 @@ module CPU(
   // --- For Comparator Opcodes ---
   // is the current key we are checking for pressed
   wire keypress;
-  // assign keypress = &((16'd1 << regs[x][3:0]) & keeb);
   assign keypress = keeb[regs[x][3:0]];
 
   // store the result of comparisons that happen in opcodes
   reg comparator; 
-
   always @(*)
     casez (opcode)
       16'h3???: comparator = regs[x] == kk; // SKIPEQ
