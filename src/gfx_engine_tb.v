@@ -1,4 +1,5 @@
 `timescale 1ns/1ps
+`default_nettype none 
 module gfx_engine_tb(
 
 );
@@ -261,3 +262,5 @@ module gfx_engine_tb(
         $finish;
     end
 endmodule
+// Run all Tcl Console 
+`default_nettype wire 
