@@ -11,7 +11,7 @@
 //
 // 0x000-0x0EF is preloaded with the fonts from font.mem (see src/cpu_lut.v for the layout).
 
-module ram_64k #(
+module RAM #(
     // optional built-in program, loaded at 0x200 when the bitstream is programmed
     // (used when console_top.BOOT_FROM_SD = 0). "" = none.
     parameter ROM_FILE = ""

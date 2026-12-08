@@ -37,11 +37,11 @@
 
 module console_top #(
     parameter CLK_HZ          = 100_000_000,
-    parameter DEBOUNCE_CYCLES = 1_000_000,     // 10 ms: button must be released this long
+    parameter DEBOUNCE_CYCLES = 20_000_000,     // 10 ms: button must be released this long
     // 1 = load the ROM picked by SW[2:0] from the SD card (sd_bootloader)
     // 0 = skip the SD card and run BUILTIN_ROM, baked into RAM at 0x200 (board bring-up)
     parameter BOOT_FROM_SD    = 0,
-    parameter BUILTIN_ROM     = "demo_rom.mem"
+    parameter BUILTIN_ROM     = "t8nks.mem"
 ) (
     input  wire        CLK100MHZ,
     input  wire        CPU_RESETN,     // red reset button, active low
@@ -189,18 +189,11 @@ module console_top #(
 
     // CPU -> audio / debug / status
     wire [7:0]   audio_pitch;
-    wire [7:0]   audio_bytes [15:0];       // the CPU keeps the pattern as 16 bytes
+    //wire [7:0]   audio_bytes [15:0];       // the CPU keeps the pattern as 16 bytes
     wire [127:0] audio_pattern;            // audio.v wants it flat, first byte in bits 127:120
     wire         sound_on;
     wire [15:0]  dbg_pc, dbg_opcode;
     wire         halted, bad_opcode;
-
-    genvar ab;
-    generate
-        for (ab = 0; ab < 16; ab = ab + 1) begin : g_audio_pack
-            assign audio_pattern[127 - 8*ab -: 8] = audio_bytes[ab];
-        end
-    endgenerate
 
     // graphics <-> memory / framebuffer
     wire [15:0] gfx_mem_addr;
@@ -227,7 +220,7 @@ module console_top #(
         .gfx_start(gfx_start), .gfx_cmd(gfx_cmd), .gfx_x(gfx_x), .gfx_y(gfx_y),
         .gfx_n(gfx_n), .gfx_i(gfx_i), .gfx_plane(gfx_plane), .hires(hires),
         .gfx_busy(gfx_busy), .gfx_collision(gfx_collision),
-        .audio_pitch(audio_pitch), .audio_pattern(audio_bytes),
+        .audio_pitch(audio_pitch), .audio_pattern(audio_pattern),
         .dbg_pc(dbg_pc), .dbg_opcode(dbg_opcode),
         .halted(halted), .bad_opcode(bad_opcode), .dbg_cycle_done(cpu_fetch),
         // register/stack dumps are for the fuzz runner only

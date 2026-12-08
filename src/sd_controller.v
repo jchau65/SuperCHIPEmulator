@@ -57,7 +57,7 @@ module sd_controller (
     reg [2:0]  extra_bytes;          // number of trailing bytes after r1 (0 or 4)
     reg [2:0]  extra_cnt;            // counts trailing bytes received so far
     reg [7:0]  poll_cnt;             // counts r1 poll retries before timeout reset
-    reg [7:0]  acmd41_tries;         // counts acmd41 initialization retries
+    reg [15:0]  acmd41_tries;         // counts acmd41 initialization retries
     reg [7:0]  r1_resp;              // captured 8-bit r1 response
     reg [31:0] r3_r7_resp;           // captured 32-bit r3/r7 response
     reg [3:0]  dummy_cnt;            // counts 0xff dummy bytes during startup
@@ -83,7 +83,7 @@ module sd_controller (
             extra_bytes          <= 3'd0;
             extra_cnt            <= 3'd0;
             poll_cnt             <= 8'd0;
-            acmd41_tries         <= 8'd0;
+            acmd41_tries         <= 16'd0;
             r1_resp              <= 8'hff;
             r3_r7_resp           <= 32'd0;
             dummy_cnt            <= 4'd0;
@@ -218,7 +218,7 @@ module sd_controller (
                 // st_cmd8_chk: confirms 0x1aa echo and starts acmd41 initialization loop
                 ST_CMD8_CHK: begin
                     if (r1_resp == 8'h01 && r3_r7_resp[11:0] == 12'h1aa) begin
-                        acmd41_tries <= 8'd0;
+                        acmd41_tries <= 16'd0;
                         state        <= ST_ACMD41_SEND;
                     end else begin
                         dummy_cnt <= 4'd0;
@@ -261,8 +261,8 @@ module sd_controller (
                         poll_cnt             <= 8'd0;
                         next_state_after_cmd <= ST_CMD58_CHK;
                         state                <= ST_CMD_RUN;
-                    end else if (cmd_idx == 8'h69 && r1_resp == 8'h01 && acmd41_tries < 8'd250) begin
-                        acmd41_tries <= acmd41_tries + 8'd1;
+                    end else if (cmd_idx == 8'h69 && r1_resp == 8'h01 && acmd41_tries < 16'd30000) begin
+                        acmd41_tries <= acmd41_tries + 16'd1;
                         state        <= ST_ACMD41_SEND;
                     end else begin
                         dummy_cnt <= 4'd0;
