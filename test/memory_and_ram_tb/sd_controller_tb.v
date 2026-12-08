@@ -1,15 +1,13 @@
 `timescale 1ns/1ps
 
-// testbench for sd_controller paired with spi_master
+// testbench for sd_controller paired with spi_master in pure verilog-2001
 // verifies cmd0 -> cmd8 -> cmd55/acmd41 -> cmd58 card_ready handshake and
 // cmd17 single-sector read streaming data_byte_en, data_byte_idx, and sector_done
 
 module sd_controller_tb;
-    // clock and reset signals
     reg         clk;
     reg         sys_rst_n;
 
-    // sd_controller read request and status signals
     reg         read_start;
     reg  [31:0] target_lba;
     wire        card_ready;
@@ -19,7 +17,6 @@ module sd_controller_tb;
     wire [7:0]  data_byte;
     wire        sector_done;
 
-    // wires connecting sd_controller and spi_master
     wire        init_mode;
     wire        spi_start;
     wire [7:0]  spi_tx_byte;
@@ -32,22 +29,21 @@ module sd_controller_tb;
     wire        sd_cs_n;
     wire        sd_reset;
 
-    // mock sd card state for spi command and 512-byte sector responses
     reg [7:0]   sector_data [0:511];
     reg [7:0]   card_tx_shift;
     reg [7:0]   card_rx_shift;
     reg [2:0]   card_bit_cnt;
-    reg [7:0]   cmd_frame [0:5];
+    reg [7:0]   cmd_byte0;
     reg [2:0]   cmd_cnt;
     reg         send_tail;
     reg [31:0]  tail_shift;
     reg [1:0]   tail_cnt;
     reg         send_block;
+    reg         token_pending;
     reg [9:0]   block_idx;
     reg [1:0]   crc_idx;
-    integer     i;
+    reg [9:0]   init_idx;
 
-    // instantiate spi_master
     spi_master u_spi (
         .clk(clk),
         .sys_rst_n(sys_rst_n),
@@ -62,7 +58,6 @@ module sd_controller_tb;
         .sd_miso(sd_miso)
     );
 
-    // instantiate sd_controller under test
     sd_controller u_ctrl (
         .clk(clk),
         .sys_rst_n(sys_rst_n),
@@ -86,14 +81,31 @@ module sd_controller_tb;
     // 100 mhz clock generator (10 ns period)
     always #5 clk = ~clk;
 
-    // sample mosi bits on rising sd_sclk and respond to sd commands / cmd17 block
-    always @(posedge sd_sclk) begin
-        if (!sd_cs_n) begin
+    // decode incoming spi commands on rising sd_sclk without touching sd_miso
+    always @(posedge sd_sclk or negedge sys_rst_n) begin
+        if (!sys_rst_n) begin
+            card_tx_shift <= 8'hff;
+            card_rx_shift <= 8'h00;
+            card_bit_cnt  <= 3'd0;
+            cmd_byte0     <= 8'h00;
+            cmd_cnt       <= 3'd0;
+            send_tail     <= 1'b0;
+            tail_shift    <= 32'd0;
+            tail_cnt      <= 2'd0;
+            send_block    <= 1'b0;
+            token_pending <= 1'b0;
+            block_idx     <= 10'd0;
+            crc_idx       <= 2'd0;
+        end else if (!sd_cs_n) begin
             card_rx_shift <= {card_rx_shift[6:0], sd_mosi};
             if (card_bit_cnt == 3'd7) begin
                 card_bit_cnt <= 3'd0;
                 if (send_block) begin
-                    if (block_idx < 10'd512) begin
+                    if (token_pending) begin
+                        token_pending <= 1'b0;
+                        card_tx_shift <= sector_data[0];
+                        block_idx     <= 10'd1;
+                    end else if (block_idx < 10'd512) begin
                         card_tx_shift <= sector_data[block_idx];
                         block_idx     <= block_idx + 10'd1;
                     end else if (crc_idx < 2'd2) begin
@@ -113,14 +125,13 @@ module sd_controller_tb;
                 end else begin
                     card_tx_shift <= 8'hff;
                     if (cmd_cnt == 3'd0 && {card_rx_shift[6:0], sd_mosi}[7:6] == 2'b01) begin
-                        cmd_frame[0] <= {card_rx_shift[6:0], sd_mosi};
-                        cmd_cnt      <= 3'd1;
+                        cmd_byte0 <= {card_rx_shift[6:0], sd_mosi};
+                        cmd_cnt   <= 3'd1;
                     end else if (cmd_cnt > 3'd0 && cmd_cnt < 3'd5) begin
-                        cmd_frame[cmd_cnt] <= {card_rx_shift[6:0], sd_mosi};
-                        cmd_cnt            <= cmd_cnt + 3'd1;
+                        cmd_cnt <= cmd_cnt + 3'd1;
                     end else if (cmd_cnt == 3'd5) begin
                         cmd_cnt <= 3'd0;
-                        case (cmd_frame[0][5:0])
+                        case (cmd_byte0[5:0])
                             6'd0:  card_tx_shift <= 8'h01;
                             6'd8:  begin
                                 card_tx_shift <= 8'h01;
@@ -139,9 +150,9 @@ module sd_controller_tb;
                             6'd17: begin
                                 card_tx_shift <= 8'h00;
                                 send_block    <= 1'b1;
+                                token_pending <= 1'b1;
                                 block_idx     <= 10'd0;
                                 crc_idx       <= 2'd0;
-                                sd_miso       <= 1'b0; // start 0xfe data token on next byte
                             end
                             default: card_tx_shift <= 8'hff;
                         endcase
@@ -151,42 +162,32 @@ module sd_controller_tb;
                 card_bit_cnt <= card_bit_cnt + 3'd1;
             end
         end else begin
-            card_bit_cnt <= 3'd0;
-            sd_miso      <= 1'b1;
+            card_bit_cnt  <= 3'd0;
+            cmd_cnt       <= 3'd0;
+            token_pending <= 1'b0;
         end
     end
 
-    // drive miso on falling sd_sclk for spi mode 0
-    always @(negedge sd_sclk) begin
-        if (sd_cs_n) begin
+    // single driver for sd_miso on falling sd_sclk for spi mode 0
+    always @(negedge sd_sclk or negedge sys_rst_n) begin
+        if (!sys_rst_n || sd_cs_n) begin
             sd_miso <= 1'b1;
-        end else if (send_block && block_idx == 10'd0 && card_bit_cnt == 3'd0) begin
+        end else if (send_block && token_pending && card_bit_cnt == 3'd0) begin
             sd_miso <= 1'b0;
         end else begin
-            sd_miso <= card_tx_shift[7 - card_bit_cnt];
+            sd_miso <= card_tx_shift[3'd7 - card_bit_cnt];
         end
     end
 
     // initialize mock sector, wait for card_ready, and read lba 0
     initial begin
-        clk           = 1'b0;
-        sys_rst_n     = 1'b0;
-        read_start    = 1'b0;
-        target_lba    = 32'd0;
-        sd_miso       = 1'b1;
-        card_tx_shift = 8'hff;
-        card_rx_shift = 8'h00;
-        card_bit_cnt  = 3'd0;
-        cmd_cnt       = 3'd0;
-        send_tail     = 1'b0;
-        tail_shift    = 32'd0;
-        tail_cnt      = 2'd0;
-        send_block    = 1'b0;
-        block_idx     = 10'd0;
-        crc_idx       = 2'd0;
+        clk        = 1'b0;
+        sys_rst_n  = 1'b0;
+        read_start = 1'b0;
+        target_lba = 32'd0;
 
-        for (i = 0; i < 512; i = i + 1)
-            sector_data[i] = i[7:0];
+        for (init_idx = 10'd0; init_idx < 10'd512; init_idx = init_idx + 10'd1)
+            sector_data[init_idx] = init_idx[7:0];
 
         #20;
         sys_rst_n = 1'b1;

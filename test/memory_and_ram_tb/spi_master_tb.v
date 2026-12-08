@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-// testbench for spi_master in pure verilog
+// testbench for spi_master in pure verilog-2001
 // verifies spi mode 0 msb-first shifting on sd_mosi, rising-edge sampling on
 // sd_miso into rx_byte, busy status, and 1-cycle byte_done pulse
 
@@ -39,8 +39,11 @@ module spi_master_tb;
     always #5 clk = ~clk;
 
     // drive miso bits on falling sclk edges so rising edges sample stable data
-    always @(negedge sd_sclk) begin
-        if (!sys_rst_n || !busy) begin
+    always @(negedge sd_sclk or negedge sys_rst_n) begin
+        if (!sys_rst_n) begin
+            sd_miso <= 1'b1;
+            bit_idx <= 3'd0;
+        end else if (!busy) begin
             sd_miso <= 1'b1;
             bit_idx <= 3'd0;
         end else begin
@@ -57,15 +60,12 @@ module spi_master_tb;
         init_mode        = 1'b0;
         tx_start         = 1'b0;
         tx_byte          = 8'h00;
-        sd_miso          = 1'b1;
         loopback_in_byte = 8'h3c;
-        bit_idx          = 3'd0;
 
         repeat (3) @(posedge clk);
         sys_rst_n <= 1'b1;
         @(posedge clk);
 
-        // trigger 1-cycle tx_start pulse for 0xa5
         tx_byte  <= 8'ha5;
         tx_start <= 1'b1;
         @(posedge clk);
