@@ -33,13 +33,13 @@ module CPU(
   // 3 → SCROLL RIGHT
   // 4 → SCROLL LEFT
   // 5 → SCROLL UP (XO-CHIP only)
-  output [2:0] gfx_cmd,
+  output reg [2:0] gfx_cmd,
   // Value of VX/VY label: which is where the sprite’s left edge goes
   output [7:0] gfx_x, gfx_y,
   // For DRAW: dictates how many rows tall the sprite is (1-15; 0 means a 16x16 sprite, 1-15 means N rows and 8 wide). This is how the original CHIP-8 sprite works
   // SUPER CHIP does 8x16 in lo-res mode when gfx_n is 0
   // For SCROLL DOWN/UP: dictates how many rows to scroll
-  output [3:0] gfx_n,
+  output reg [3:0] gfx_n,
   // Value of I: the memory address of the sprite’s first byte. 16 bits for XO-CHIP
   output [15:0] gfx_i,
   // Dictates which color layer(s) a command affects. Bit 0 = plane 1, bit 1 = plane 2.
@@ -56,7 +56,7 @@ module CPU(
   // How fast the sound pattern plays, which dictates the pitch. The rate is 4000 x 2^((pitch - 64)/48) bits per second, so 64 = 4000 bits per second.
   output reg [7:0] audio_pitch,
   // A 128-bit (16 bytes) waveform that the audio module plays one bit at a time while tone is 1.
-  output reg [7:0]audio_pattern[15:0],
+  output reg [127:0] audio_pattern,
   // --- Debug Interface ---
   // The program counter. We can show this on the 7-segment display so we can see where the game is
   output [15:0] dbg_pc,
@@ -150,6 +150,8 @@ module CPU(
   // set to 1 when the next "opcode" read in is actually a 2-byte argument for the previous instruction
   // used only by XO-CHIP F000 load long
   reg fetch_large_argument;
+  // set once a key has been seen pressed. instr finishes when released
+  reg waitk_held;
   reg [15:0]opcode;
 
   wire [11:0] nnn;
@@ -180,7 +182,6 @@ module CPU(
       16'h9???: comparator = regs[x] != regs[y]; // SKIPNE
       16'hE?9E: comparator = keypress; // SKP
       16'hE?A1: comparator = ~keypress; // SNP
-      16'hF?0A: comparator = {4'b0000, keeb_last} == regs[x]; // WAITK Vx
       default:  comparator = 1'b0;
     endcase
 
@@ -337,7 +338,6 @@ module CPU(
     end
   endfunction
 
-  integer aud_rst_i;
   integer reg_rst_i;
   integer rfl_rst_i;
   integer stack_rst_i;
@@ -352,8 +352,7 @@ module CPU(
     hires     <= 1'b0;
 
     audio_pitch <= 8'h40; // 4000Hz
-    for (aud_rst_i = 0; aud_rst_i < 16; aud_rst_i = aud_rst_i + 1) // :ct:
-      audio_pattern[aud_rst_i] <= 8'h00; // as specified
+    audio_pattern <= 128'h0;
 
     for (reg_rst_i = 0; reg_rst_i < 16; reg_rst_i = reg_rst_i + 1)
       regs[reg_rst_i] <= 8'h00;
@@ -378,6 +377,7 @@ module CPU(
     state  <= SREADHI;
     opcode <= 16'h0000;
     fetch_large_argument <= 1'b0;
+    waitk_held <= 1'b0;
 
     lw_offset     <= 4'h0;
   end else if (~halted) begin
@@ -442,10 +442,15 @@ module CPU(
               next_instr();
           // Fx0A - WAITK Vx
           16'hF?0A:
-            if (comparator)
-              next_instr();
-            else
-              loop_instr();
+            if (|keeb) begin // a key is down -- remember it and wait
+                regs[x] <= {4'd0, keeb_last};
+                waitk_held <= 1'b1;
+                loop_instr();
+            end else if (waitk_held) begin // it was relaeaased -- begin
+                waitk_held <= 1'b0;
+                next_instr();
+            end else
+                loop_instr();
 
           // 6XKK => LOAD X<=KK
           // 7XKK => ADD X<=X+KK - does NOT set VF!!
@@ -558,7 +563,7 @@ module CPU(
       end
       // -- F002 p2 LDAUD2 // mem_read_data is set
       SCOMP_LD_LAUD2: begin
-        audio_pattern[lr_offset] <= mem_read_data;
+        audio_pattern[127 - 8*lr_offset -: 8] <= mem_read_data;
         ld_loop();
         if (lw_offset < lw_end_offset)
           state <= SCOMP_LD_LFMEM;

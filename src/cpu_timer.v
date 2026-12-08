@@ -16,13 +16,14 @@ module CPU_Timer(
   // equiv. to value > 1
   output active
 );
-  wire [7:0]inp_next;
-  assign inp_next = load ? in : timer;
-
+  // load wins over decrement; otherwise count down to zero and HOLD the value
+  // between 60 Hz ticks (the old version cleared the timer on every non-tick cycle)
   always @(posedge clock) if (reset)
     timer <= 8'h00;
-  else
-    timer <= decrement ? inp_next - 1 : load ? in: 8'h00;
+  else if (load)
+    timer <= in;
+  else if (decrement && timer != 8'h00)
+    timer <= timer - 8'h01;
 
   assign active = timer > 8'h1; // Tone will only respond to values greater than x1
 endmodule
