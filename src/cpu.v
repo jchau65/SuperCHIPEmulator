@@ -76,18 +76,6 @@ module CPU(
   output [7:0]dbg_tmdelay_val,
   output [7:0]dbg_tmsound_val 
 );
-  // --- RAM addressing ---
-  // 0000-01FF: allocated for the "emulator". we shall use this for storing useful things
-  //            >>000-0AF: <unallocated>
-  //            >>0AF-0FF: the default font
-  //            >>000-1FF: <unallocated> (previously was going to be the stack, but no.)
-  // 0200-0FFF: available to the program. the final 352 bytes of ram are reserved for
-  //          "variables and display refresh". we ignore this.
-
-  // --- EXTENDED MEMORY ---
-  // 1000-FFFF: specified by the XO- extensions, this region is accessed by special instructions
-  //            this region is *not* executable
-
   // --- General Vx registers V0-VF ---
   reg [7:0]regs[15:0];
 
