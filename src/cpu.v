@@ -45,7 +45,7 @@ module CPU(
   // Dictates which color layer(s) a command affects. Bit 0 = plane 1, bit 1 = plane 2.
   // SUPER-CHIP uses 1 plane, always 2’b01
   // XO-CHIP uses twice as many sprite bytes if both bits are set
-  output reg [1:0] gfx_plane,
+  output [1:0] gfx_plane,
   // Dictates the current screen mode: 1 = 128 x 64, 0 = 64 x 32
   output reg hires,
   // 1 while the graphics engine is still working, used so that the graphics engine isn’t given a command while it is executing one. The CPU should wait until it is 0 before running the next instruction
@@ -56,7 +56,7 @@ module CPU(
   // How fast the sound pattern plays, which dictates the pitch. The rate is 4000 x 2^((pitch - 64)/48) bits per second, so 64 = 4000 bits per second.
   output reg [7:0] audio_pitch,
   // A 128-bit (16 bytes) waveform that the audio module plays one bit at a time while tone is 1.
-  output reg [7:0]audio_pattern[15:0],
+  output reg [7:0] audio_pattern[15:0],
   // --- Debug Interface ---
   // The program counter. We can show this on the 7-segment display so we can see where the game is
   output [15:0] dbg_pc,
@@ -178,25 +178,34 @@ module CPU(
   // --- Graphics ---
   wire [15:0]char_addr;
   CPU_CHAR_ADDR_LUT lu1(.hex_char(regs[x][3:0]), .hires(opcode ==? 16'hF?30), .address(char_addr));
+  // GFX plane selected by opcodes.
+  reg [1:0] gfx_plane_selected;
+  // the plane as seen by the GPU may be overridden for resolution changes
+  assign gfx_plane = (opcode ==? 16'h00FE || opcode ==? 16'h00FF) ? 2'b11 : gfx_plane_selected;
+  // other parameters
   assign gfx_i = i;
   assign gfx_x = regs[x];
   assign gfx_y = regs[y];
 
   always @(*)
     casez (opcode)
+      // 00FE*    Disable extended screen mode
+      16'h00FE: begin gfx_cmd = 3'd0; gfx_n = 4'd4; end // gfx_n = 4 is not important, but hopefully minimizes synthesis complexity
+      // 00FF*    Enable extended screen mode for full-screen graphics
+      16'h00FF: begin gfx_cmd = 3'd0; gfx_n = 4'd4; end
       // 00E0 => GPU CLEAR
-      16'h00E0: begin gfx_cmd = 3'd0; gfx_n = 4'd4;         end // gfx_n = 4 is not important, but hopefully minimizes synthesis complexity
+      16'h00E0: begin gfx_cmd = 3'd0; gfx_n = 4'd4; end
       // DXYN*    Show N-byte sprite from M(I) at coords (VX,VY), VF := collision. If N=0 and extended mode, show 16x16 sprite.
-      16'hD???: begin gfx_cmd = 3'd1; gfx_n = n; end
+      16'hD???: begin gfx_cmd = 3'd1; gfx_n = n;    end
       // 00CN*    Scroll display N lines down
-      16'h00C?: begin gfx_cmd = 3'd2; gfx_n = n; end
+      16'h00C?: begin gfx_cmd = 3'd2; gfx_n = n;    end
       // 00FB*    Scroll display 4 pixels right
-      16'h00FB: begin gfx_cmd = 3'd3; gfx_n = 4'd4;         end
+      16'h00FB: begin gfx_cmd = 3'd3; gfx_n = 4'd4; end
       // 00FC*    Scroll display 4 pixels left
-      16'h00FC: begin gfx_cmd = 3'd4; gfx_n = 4'd4;         end
+      16'h00FC: begin gfx_cmd = 3'd4; gfx_n = 4'd4; end
       // scroll-up n (0x00DN) scroll the contents of the display up by 0-15 pixels.
-      16'h00D?: begin gfx_cmd = 3'd5; gfx_n = n; end
-      default:  begin gfx_cmd = 3'd0; gfx_n = 4'd4;         end
+      16'h00D?: begin gfx_cmd = 3'd5; gfx_n = n;    end
+      default:  begin gfx_cmd = 3'd0; gfx_n = 4'd4; end
     endcase
 
   // --- Memory Stuff ---
@@ -327,7 +336,7 @@ module CPU(
     mem_write_en   <=  1'b0;
 
     gfx_start <= 1'b0;
-    gfx_plane <= 2'b01; // select only plane 1, chip-8 default
+    gfx_plane_selected <= 2'b01; // select only plane 1, chip-8 default
     hires     <= 1'b0;
 
     audio_pitch <= 8'h40; // 4000Hz
@@ -448,10 +457,11 @@ module CPU(
           16'hF?3A: begin audio_pitch  <= regs[x]; next_instr(); end
 
           // plane n (0xFN01) select zero or more drawing planes by bitmask (0 <= n <= 3).
-          16'hF?01: begin gfx_plane <= x[1:0]; next_instr(); end
+          16'hF?01: begin gfx_plane_selected <= x[1:0]; next_instr(); end
+
           // 00FE*    Disable extended screen mode
           // 00FF*    Enable extended screen mode for full-screen graphics
-          16'h00FE, 16'h00FF: begin hires <= opcode[0]; next_instr(); end
+          16'h00FE, 16'h00FF: begin hires <= opcode[0]; gfx_start <= 1'b1; state <= SCOMP_GFXWAIT; end
 
           // 00E0 => GPU CLEAR
           // 00CN*    Scroll display N lines down
