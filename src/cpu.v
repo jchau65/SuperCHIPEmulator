@@ -177,6 +177,8 @@ module CPU(
       16'h4???: comparator = regs[x] != kk; // SKIPNE
       16'h5???: comparator = regs[x] == regs[y]; // SKIPEQ
       16'h9???: comparator = regs[x] != regs[y]; // SKIPNE
+      16'hE?9E: comparator = keypress; // SKP
+      16'hE?A1: comparator = ~keypress; // SNP
       16'hF?0A: comparator = {4'b0000, keeb_last} == regs[x]; // WAITK Vx
       default:  comparator = 1'b0;
     endcase
@@ -439,7 +441,7 @@ module CPU(
               next_instr();
           // Fx0A - WAITK Vx
           16'hF?0A:
-            if (keypress)
+            if (comparator)
               next_instr();
             else
               loop_instr();
