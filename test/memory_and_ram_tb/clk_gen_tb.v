@@ -1,15 +1,14 @@
 `timescale 1ns/1ps
 
-// testbench for clk_gen
+// testbench for clk_gen in pure verilog
 // verifies reset behavior, instruction gating while !load_done, per-frame rom_ipf
 // budgeting (e.g. 20 ipf vs 500 ipf), and 60 hz timer tick generation
 
 module clk_gen_tb;
-    localparam integer SIM_CLK_HZ   = 12_000;
-    localparam integer SIM_FSM_HZ   = 3_000;
-    localparam integer SIM_FRAME_HZ = 60; // 200 clk cycles per frame in simulation
+    localparam SIM_CLK_HZ   = 12_000;
+    localparam SIM_FSM_HZ   = 3_000;
+    localparam SIM_FRAME_HZ = 60;
 
-    // clock, reset, boot status, and ipf configuration signals
     reg         clk;
     reg         sys_rst_n;
     reg         load_done;
@@ -18,13 +17,16 @@ module clk_gen_tb;
     wire        tick_en_instr;
     wire        tick_en_60hz;
 
-    // counters for monitoring instruction enables and 60 hz ticks
     reg         tick_fsm_prev;
+<<<<<<< Updated upstream
     reg         tick_60_prev;  // tick_en_60hz is held for a whole tick_fsm period, so count its rising edges
     integer     instr_en_cnt;
     integer     frame_60hz_cnt;
+=======
+    reg  [15:0] instr_en_cnt;
+    reg  [15:0] frame_60hz_cnt;
+>>>>>>> Stashed changes
 
-    // instantiate clk_gen with scaled simulation parameters
     clk_gen #(
         .CLK_HZ(SIM_CLK_HZ),
         .FSM_HZ(SIM_FSM_HZ),
@@ -46,29 +48,41 @@ module clk_gen_tb;
     // count rising tick_fsm edges with tick_en_instr high and count 60 hz pulses
     always @(posedge clk) begin
         if (!sys_rst_n) begin
+<<<<<<< Updated upstream
             tick_fsm_prev <= 1'b0;
             tick_60_prev  <= 1'b0;
             instr_en_cnt  <= 0;
             frame_60hz_cnt <= 0;
+=======
+            tick_fsm_prev  <= 1'b0;
+            instr_en_cnt   <= 16'd0;
+            frame_60hz_cnt <= 16'd0;
+>>>>>>> Stashed changes
         end else begin
             tick_fsm_prev <= tick_fsm;
             tick_60_prev  <= tick_en_60hz;
             if (~tick_fsm_prev && tick_fsm && tick_en_instr)
+<<<<<<< Updated upstream
                 instr_en_cnt <= instr_en_cnt + 1;
             if (tick_en_60hz && ~tick_60_prev)
                 frame_60hz_cnt <= frame_60hz_cnt + 1;
+=======
+                instr_en_cnt <= instr_en_cnt + 16'd1;
+            if (tick_en_60hz)
+                frame_60hz_cnt <= frame_60hz_cnt + 16'd1;
+>>>>>>> Stashed changes
         end
     end
 
     // test hold-off before load_done, ipf budget enforcement, and 60 hz rollover
     initial begin
-        clk           = 1'b0;
-        sys_rst_n     = 1'b0;
-        load_done     = 1'b0;
-        rom_ipf       = 16'd20;
-        tick_fsm_prev = 1'b0;
-        instr_en_cnt  = 0;
-        frame_60hz_cnt = 0;
+        clk            = 1'b0;
+        sys_rst_n      = 1'b0;
+        load_done      = 1'b0;
+        rom_ipf        = 16'd20;
+        tick_fsm_prev  = 1'b0;
+        instr_en_cnt   <= 16'd0;
+        frame_60hz_cnt <= 16'd0;
 
         repeat (6) @(posedge clk);
         sys_rst_n <= 1'b1;
@@ -77,30 +91,45 @@ module clk_gen_tb;
         repeat (40) @(posedge clk);
         if (tick_en_instr !== 1'b0) begin
             $display("fail: tick_en_instr should be 0 while !load_done");
-            $fatal(1);
+            $stop;
         end
 
         // assert load_done with rom_ipf = 20 and wait through one 60 hz frame
         @(posedge clk);
+<<<<<<< Updated upstream
         load_done <= 1'b1;
         instr_en_cnt <= 0;
         wait (tick_en_60hz == 1'b0);
         wait (tick_en_60hz == 1'b1);
         repeat (2) @(posedge clk); // let the edge counters above catch up
         if (instr_en_cnt > 20) begin
+=======
+        load_done    <= 1'b1;
+        instr_en_cnt <= 16'd0;
+        wait (tick_en_60hz == 1'b1);
+        @(posedge clk);
+        if (instr_en_cnt > 16'd20) begin
+>>>>>>> Stashed changes
             $display("fail: exceeded rom_ipf budget of 20 (got=%0d)", instr_en_cnt);
-            $fatal(1);
+            $stop;
         end
 
         // test high-ipf setting (500 ipf) across another 60 hz frame
         rom_ipf      <= 16'd500;
+<<<<<<< Updated upstream
         instr_en_cnt <= 0;
         wait (tick_en_60hz == 1'b0);
         wait (tick_en_60hz == 1'b1);
         repeat (2) @(posedge clk); // let the edge counters above catch up
         if (frame_60hz_cnt < 2) begin
+=======
+        instr_en_cnt <= 16'd0;
+        wait (tick_en_60hz == 1'b1);
+        @(posedge clk);
+        if (frame_60hz_cnt < 16'd2) begin
+>>>>>>> Stashed changes
             $display("fail: expected at least two 60hz ticks (got=%0d)", frame_60hz_cnt);
-            $fatal(1);
+            $stop;
         end
 
         $display("pass: clk_gen_tb (frame1_instr=%0d, frame_60hz_cnt=%0d)", instr_en_cnt, frame_60hz_cnt);
