@@ -4,29 +4,29 @@
 // verifies loader writes during !load_done, cpu write gating until load_done == 1,
 // and 1-cycle synchronous reads on cpu and graphics ports
 
-module ram_tb;
-    // clock, reset, and boot handshake signals
+module ram_64k_tb;
     reg        clk;
     reg        sys_rst_n;
     reg        load_done;
 
-    // sd_bootloader write port signals
     reg        load_we;
     reg [15:0] load_addr;
     reg [7:0]  load_data;
 
-    // cpu read/write port signals
     reg [15:0] cpu_addr;
     reg [7:0]  cpu_write_data;
     reg        cpu_write_en;
     wire [7:0] cpu_read_data;
 
-    // graphics read-only port signals
     reg [15:0] gfx_addr;
     wire [7:0] gfx_read_data;
 
+<<<<<<< Updated upstream
     // instantiate ram_64k under test
     RAM uut (
+=======
+    ram_64k uut (
+>>>>>>> Stashed changes
         .clk(clk),
         .sys_rst_n(sys_rst_n),
         .load_done(load_done),
@@ -86,7 +86,7 @@ module ram_tb;
         #1;
         if (cpu_read_data !== 8'h00 || gfx_read_data !== 8'he0) begin
             $display("fail: ram_64k read mismatch (cpu=%h, gfx=%h)", cpu_read_data, gfx_read_data);
-            $fatal(1);
+            $stop;
         end
 
         // verify cpu write to xo-chip extended space (0x1000) after load_done
@@ -101,7 +101,7 @@ module ram_tb;
         #1;
         if (cpu_read_data !== 8'ha5) begin
             $display("fail: post-load_done cpu write failed (got=%h)", cpu_read_data);
-            $fatal(1);
+            $stop;
         end
 
         $display("pass: ram_64k_tb");
