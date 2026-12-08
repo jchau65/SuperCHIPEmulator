@@ -20,6 +20,9 @@ module spi_master_tb;
 
     reg  [7:0] loopback_in_byte;
     reg  [2:0] bit_idx;
+    wire [2:0] miso_bit_sel;
+
+    assign miso_bit_sel = 3'd7 - bit_idx;
 
     spi_master uut (
         .clk(clk),
@@ -47,7 +50,7 @@ module spi_master_tb;
             sd_miso <= 1'b1;
             bit_idx <= 3'd0;
         end else begin
-            sd_miso <= loopback_in_byte[3'd7 - bit_idx];
+            sd_miso <= loopback_in_byte[miso_bit_sel];
             if (bit_idx < 3'd7)
                 bit_idx <= bit_idx + 3'd1;
         end

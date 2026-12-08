@@ -32,6 +32,7 @@ module sd_controller_tb;
     reg [7:0]   sector_data [0:511];
     reg [7:0]   card_tx_shift;
     reg [7:0]   card_rx_shift;
+    reg [7:0]   rx_byte_next;
     reg [2:0]   card_bit_cnt;
     reg [7:0]   cmd_byte0;
     reg [2:0]   cmd_cnt;
@@ -86,6 +87,7 @@ module sd_controller_tb;
         if (!sys_rst_n) begin
             card_tx_shift <= 8'hff;
             card_rx_shift <= 8'h00;
+            rx_byte_next  <= 8'h00;
             card_bit_cnt  <= 3'd0;
             cmd_byte0     <= 8'h00;
             cmd_cnt       <= 3'd0;
@@ -97,7 +99,8 @@ module sd_controller_tb;
             block_idx     <= 10'd0;
             crc_idx       <= 2'd0;
         end else if (!sd_cs_n) begin
-            card_rx_shift <= {card_rx_shift[6:0], sd_mosi};
+            rx_byte_next  = {card_rx_shift[6:0], sd_mosi};
+            card_rx_shift <= rx_byte_next;
             if (card_bit_cnt == 3'd7) begin
                 card_bit_cnt <= 3'd0;
                 if (send_block) begin
@@ -124,8 +127,8 @@ module sd_controller_tb;
                         tail_cnt <= tail_cnt + 2'd1;
                 end else begin
                     card_tx_shift <= 8'hff;
-                    if (cmd_cnt == 3'd0 && {card_rx_shift[6:0], sd_mosi}[7:6] == 2'b01) begin
-                        cmd_byte0 <= {card_rx_shift[6:0], sd_mosi};
+                    if (cmd_cnt == 3'd0 && rx_byte_next[7:6] == 2'b01) begin
+                        cmd_byte0 <= rx_byte_next;
                         cmd_cnt   <= 3'd1;
                     end else if (cmd_cnt > 3'd0 && cmd_cnt < 3'd5) begin
                         cmd_cnt <= cmd_cnt + 3'd1;

@@ -45,15 +45,15 @@ module sd_bootloader_tb;
     reg  [15:0]          gfx_addr;
     wire [7:0]           gfx_read_data;
 
-    reg [7:0]            sector_buf [0:511];
     reg [7:0]            card_tx_shift;
     reg [7:0]            card_rx_shift;
+    reg [7:0]            rx_byte_next;
+    reg [31:0]           req_lba_next;
     reg [2:0]            card_bit_cnt;
     reg [7:0]            cmd_byte0;
     reg [7:0]            cmd_arg1;
     reg [7:0]            cmd_arg2;
     reg [7:0]            cmd_arg3;
-    reg [7:0]            cmd_arg4;
     reg [2:0]            cmd_cnt;
     reg                  send_tail;
     reg [31:0]           tail_shift;
@@ -148,20 +148,20 @@ module sd_bootloader_tb;
         if (sector_kind == 2'd1) begin
             // root dir sector: "DEMO    CH8", attr=0x20, start_clus=3, size=4 bytes
             case (block_idx)
-                10'd0:  card_tx_shift = "D";
-                10'd1:  card_tx_shift = "E";
-                10'd2:  card_tx_shift = "M";
-                10'd3:  card_tx_shift = "O";
-                10'd4:  card_tx_shift = " ";
-                10'd5:  card_tx_shift = " ";
-                10'd6:  card_tx_shift = " ";
-                10'd7:  card_tx_shift = " ";
-                10'd8:  card_tx_shift = "C";
-                10'd9:  card_tx_shift = "H";
-                10'd10: card_tx_shift = "8";
-                10'd11: card_tx_shift = 8'h20;
-                10'd26: card_tx_shift = 8'h03;
-                10'd28: card_tx_shift = 8'h04;
+                10'd0:   card_tx_shift = "D";
+                10'd1:   card_tx_shift = "E";
+                10'd2:   card_tx_shift = "M";
+                10'd3:   card_tx_shift = "O";
+                10'd4:   card_tx_shift = " ";
+                10'd5:   card_tx_shift = " ";
+                10'd6:   card_tx_shift = " ";
+                10'd7:   card_tx_shift = " ";
+                10'd8:   card_tx_shift = "C";
+                10'd9:   card_tx_shift = "H";
+                10'd10:  card_tx_shift = "8";
+                10'd11:  card_tx_shift = 8'h20;
+                10'd26:  card_tx_shift = 8'h03;
+                10'd28:  card_tx_shift = 8'h04;
                 default: card_tx_shift = 8'h00;
             endcase
         end else if (sector_kind == 2'd2) begin
@@ -190,12 +190,13 @@ module sd_bootloader_tb;
     always @(posedge sd_sclk or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             card_rx_shift <= 8'h00;
+            rx_byte_next  <= 8'h00;
+            req_lba_next  <= 32'd0;
             card_bit_cnt  <= 3'd0;
             cmd_byte0     <= 8'h00;
             cmd_arg1      <= 8'h00;
             cmd_arg2      <= 8'h00;
             cmd_arg3      <= 8'h00;
-            cmd_arg4      <= 8'h00;
             cmd_cnt       <= 3'd0;
             send_tail     <= 1'b0;
             tail_shift    <= 32'd0;
@@ -206,7 +207,8 @@ module sd_bootloader_tb;
             crc_idx       <= 2'd0;
             sector_kind   <= 2'd0;
         end else if (!sd_cs_n) begin
-            card_rx_shift <= {card_rx_shift[6:0], sd_mosi};
+            rx_byte_next  = {card_rx_shift[6:0], sd_mosi};
+            card_rx_shift <= rx_byte_next;
             if (card_bit_cnt == 3'd7) begin
                 card_bit_cnt <= 3'd0;
                 if (send_block) begin
@@ -227,23 +229,23 @@ module sd_bootloader_tb;
                     else
                         tail_cnt <= tail_cnt + 2'd1;
                 end else begin
-                    if (cmd_cnt == 3'd0 && {card_rx_shift[6:0], sd_mosi}[7:6] == 2'b01) begin
-                        cmd_byte0 <= {card_rx_shift[6:0], sd_mosi};
+                    if (cmd_cnt == 3'd0 && rx_byte_next[7:6] == 2'b01) begin
+                        cmd_byte0 <= rx_byte_next;
                         cmd_cnt   <= 3'd1;
                     end else if (cmd_cnt == 3'd1) begin
-                        cmd_arg1 <= {card_rx_shift[6:0], sd_mosi};
+                        cmd_arg1 <= rx_byte_next;
                         cmd_cnt  <= 3'd2;
                     end else if (cmd_cnt == 3'd2) begin
-                        cmd_arg2 <= {card_rx_shift[6:0], sd_mosi};
+                        cmd_arg2 <= rx_byte_next;
                         cmd_cnt  <= 3'd3;
                     end else if (cmd_cnt == 3'd3) begin
-                        cmd_arg3 <= {card_rx_shift[6:0], sd_mosi};
+                        cmd_arg3 <= rx_byte_next;
                         cmd_cnt  <= 3'd4;
                     end else if (cmd_cnt == 3'd4) begin
-                        cmd_arg4 <= {card_rx_shift[6:0], sd_mosi};
-                        cmd_cnt  <= 3'd5;
+                        cmd_cnt <= 3'd5;
                     end else if (cmd_cnt == 3'd5) begin
-                        cmd_cnt <= 3'd0;
+                        cmd_cnt      <= 3'd0;
+                        req_lba_next = {cmd_arg1, cmd_arg2, cmd_arg3, rx_byte_next};
                         case (cmd_byte0[5:0])
                             6'd8: begin
                                 tail_shift <= 32'h0000_01aa;
@@ -256,9 +258,9 @@ module sd_bootloader_tb;
                                 send_tail  <= 1'b1;
                             end
                             6'd17: begin
-                                if ({cmd_arg1, cmd_arg2, cmd_arg3, {card_rx_shift[6:0], sd_mosi}} == 32'd2)
+                                if (req_lba_next == 32'd2)
                                     sector_kind <= 2'd1;
-                                else if ({cmd_arg1, cmd_arg2, cmd_arg3, {card_rx_shift[6:0], sd_mosi}} >= 32'd3)
+                                else if (req_lba_next >= 32'd3)
                                     sector_kind <= 2'd2;
                                 else
                                     sector_kind <= 2'd0;
@@ -290,15 +292,15 @@ module sd_bootloader_tb;
         end else if (send_block && !token_pending && block_idx <= 10'd512) begin
             sd_miso <= card_tx_shift[3'd7 - card_bit_cnt];
         end else if (send_tail) begin
-            sd_miso <= tail_shift[31 - {card_bit_cnt}];
+            sd_miso <= tail_shift[3'd7 - card_bit_cnt];
         end else if (cmd_cnt == 3'd0 && card_bit_cnt == 3'd0) begin
             case (cmd_byte0[5:0])
                 6'd0,
                 6'd8,
-                6'd55: sd_miso <= 1'b0; // r1 = 0x01 (lsb bit 0 is 1, bit 7 is 0)
+                6'd55,
                 6'd41,
                 6'd58,
-                6'd17: sd_miso <= 1'b0; // r1 = 0x00
+                6'd17: sd_miso <= 1'b0;
                 default: sd_miso <= 1'b1;
             endcase
         end else begin
