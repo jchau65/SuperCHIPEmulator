@@ -166,7 +166,8 @@ module CPU(
   // --- For Comparator Opcodes ---
   // is the current key we are checking for pressed
   wire keypress;
-  assign keypress = &((16'd1 << regs[x][3:0]) & keeb);
+  // assign keypress = &((16'd1 << regs[x][3:0]) & keeb);
+  assign keypress = keeb[regs[x][3:0]];
 
   // store the result of comparisons that happen in opcodes
   reg comparator; 
@@ -452,7 +453,7 @@ module CPU(
           16'h6???, 16'h7???, 16'hC???: begin regs[x] <= alu_result; next_instr(); end // none set VF
           // 8XYO => ALU OPERATION Vx/Vf <= OP Vx Vy
           16'h8???: begin
-            if (x != 4'hF)
+            if (x != 4'hF || !alu_flag_set)
               regs[x] <= alu_result;
             if (alu_flag_set)
               regs[4'hF] <= {7'h0, alu_flag};

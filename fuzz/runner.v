@@ -89,7 +89,7 @@ module runner;
 
   CPU cpu(.tick_fsm, .tick_en_instr, .tick_en_60hz, .reset, .sys_reset, .keeb, .keeb_last, .rand_src, .tone, .mem_addr, .mem_read_data, .mem_write_data, .mem_write_en, .gfx_start, .gfx_cmd, .gfx_x, .gfx_y, .gfx_n, .gfx_i, .gfx_plane, .hires, .gfx_busy, .gfx_collision, .audio_pitch, .audio_pattern, .dbg_pc, .dbg_opcode, .halted, .bad_opcode, .dbg_cycle_done, .dbg_regs, .dbg_saved_regs, .dbg_i, .dbg_sp, .dbg_stack, .dbg_tmdelay_val, .dbg_tmsound_val);
 
-  localparam MAX_NUM_TICKS = 50000;
+  localparam MAX_NUM_TICKS = 100000;
   integer tick_count = 0;
 
   localparam INSTRS_PER_TMTICK = 500; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
@@ -330,6 +330,9 @@ module runner;
       tick();
       report_cpu_updates();
       step_external();
+      if (tick_count > 50000) begin
+        keeb[9] = 1'b1;
+      end
     end
 
     #10 $finish;
