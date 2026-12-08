@@ -72,7 +72,7 @@ module CPU(
   output [7:0]dbg_saved_regs[15:0],
   output [15:0]dbg_i,
   output [3:0]dbg_sp,
-  output [11:1]dbg_stack[15:0],
+  output [11:0]dbg_stack[15:0],
   output [7:0]dbg_tmdelay_val,
   output [7:0]dbg_tmsound_val 
 );
@@ -96,15 +96,11 @@ module CPU(
 
   // --- Program Counter and Index Register---
   // 12-bit for the typical 4096 bytes of RAM (does long jump even exist?)
-  // NOTE: missing one bit because that bit is always zero 
-  reg [11:1]pc;
+  reg [11:0]pc;
   reg [15:0] i;
 
-  wire [15:0] pc16;
-  assign pc16 = {4'b0, pc, 1'b0};
-
   // --- THE STACK ---
-  reg [11:1]stack[15:0];
+  reg [11:0]stack[15:0];
   reg [3:0]sp; // this is the NUMBER OF ITEMS currently on the stack. stack_top @ sp-1
 
   // --- ALU ---
@@ -143,25 +139,6 @@ module CPU(
   reg [7:0]dt;
   reg [7:0]st;
   assign tone = st > 8'h1;
-  // reg tmdelay_load;
-  // CPU_Timer tmdelay(
-  //   .in(regs[x]),
-  //   .clock(tick_fsm),
-  //   .reset(reset || sys_reset),
-  //   .decrement(tick_en_60hz),
-  //   .load(tmdelay_load), // <-- only diff in input between the two timers
-  //   .timer(tmdelay_val), .active()
-  // );
-  // // sound timer
-  // reg tmsound_load;
-  // CPU_Timer tmsound(
-  //   .in(regs[x]),
-  //   .clock(tick_fsm),
-  //   .reset(reset || sys_reset),
-  //   .decrement(tick_en_60hz),
-  //   .load(tmsound_load), // <-- only diff in input between the two timers
-  //   .timer(dbg_tmsound_val), .active(tone)
-  // );
 
   // --- BCD ENCODER ---
   // as legally required
@@ -205,7 +182,7 @@ module CPU(
     endcase
 
   // --- Debug Interface ---
-  assign dbg_pc = pc16;
+  assign dbg_pc = {4'd0, pc};
   assign dbg_opcode = opcode;
   assign dbg_cycle_done = state == SREADHI;
   assign dbg_regs = regs;
@@ -266,7 +243,7 @@ module CPU(
   reg [3:0]lw_offset;
   wire [3:0]lr_offset;
   assign lr_offset = lw_read_direction ? lw_offset : 4'd15 - lw_offset;
-  wire [15:0] mem_offset;
+  wire [15:0]mem_offset;
   assign mem_offset = i + {12'd0, lw_offset};
 
   task ld_loop;
@@ -305,32 +282,32 @@ module CPU(
   // - read 2 bytes @ PC from ram -> `opcode`
   // bytes in ram are ->>> HILO so we read HI of opcode and then LO
 
-  task jump_instr(input [11:1] addr);
+  task jump_instr(input [11:0] addr);
     // update PC
     pc <= addr;
     // put PC on the bus
-    mem_addr <= {4'd0, addr, 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
+    mem_addr <= {4'd0, addr}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
     mem_write_en <= 1'b0; // read!
     // next state
     state <= SREADHI;
   endtask
 
   task next_instr;
-    jump_instr(pc + 11'd1); // PC is missing LSB, so PC+1 is equiv to PC+2
+    jump_instr(pc + 11'd2);
   endtask
 
   task skip_instr;
     // TODO/FIXME known bug: this will fail to skip 0xF000 (LDI) instructions!
-    jump_instr(pc + 11'd2);
+    jump_instr(pc + 11'd4);
   endtask
 
   task loop_instr;
     jump_instr(pc);
   endtask
 
-  task t_call(input [11:1] addr);
+  task t_call(input [11:0] addr);
     sp <= sp + 1;
-    stack[sp] <= pc + 11'd1;
+    stack[sp] <= pc + 11'd2;
     jump_instr(addr);
   endtask
 
@@ -338,7 +315,7 @@ module CPU(
     sp <= sp - 1;
     pc <= stack[sp - 1];
     // put PC on the bus
-    mem_addr <= {4'd0, stack[sp - 1], 1'b0}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
+    mem_addr <= {4'd0, stack[sp - 1]}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
     mem_write_en <= 1'b0; // read!
     // next state
     state <= SREADHI;
@@ -380,12 +357,12 @@ module CPU(
 
     sp <= 4'h0;
     for (stack_rst_i = 0; stack_rst_i < 16; stack_rst_i = stack_rst_i + 1)
-      stack[stack_rst_i] <= 11'h000;
+      stack[stack_rst_i] <= 12'h000;
 
     halted     <= 1'b0;
     bad_opcode <= 1'b0;
 
-    pc <= 11'h0100; // 12'h200 with LSB dropped
+    pc <= 12'h0200;
     i  <= 16'h0000;
 
     dt <= 8'h0;
@@ -407,7 +384,7 @@ module CPU(
         // read in high byte, if we are ready to proceed
         if (tick_en_instr) begin
           opcode[8+:8] <= mem_read_data;
-          mem_addr <= {4'd0, pc, 1'b1}; // read the second (lower) byte
+          mem_addr <= {4'd0, pc} + 1; // read the second (lower) byte
           state <= SREADLO;
         end
       end
@@ -432,13 +409,13 @@ module CPU(
           // IGNORED (call machine language instruction doesn't even make sense... this isn't an emulator!)
           // 16'h0xxx: NOT IMPLEMENTED because some SCHIP/XO-CHIP instructions use this!
           // 1NNN => JMP
-          16'h1???: begin jump_instr(nnn[11:1]); end
+          16'h1???: begin jump_instr(nnn[11:0]); end
           // 2NNN => CALL
-          16'h2???: begin t_call(nnn[11:1]); end
+          16'h2???: begin t_call(nnn[11:0]); end
           // aNNN => LDI
           16'hA???: begin i <= {4'b0, nnn}; next_instr(); end
           // bNNN => JMPO
-          16'hB???: begin jump_instr({nnn + {4'd0, regs[0]}}[11:1]); end
+          16'hB???: begin jump_instr({nnn + {4'd0, regs[0]}}[11:0]); end
           // Fx1E => ADI
           16'hF?1E: begin i <= i + {8'd0, regs[x]}; next_instr(); end
 
