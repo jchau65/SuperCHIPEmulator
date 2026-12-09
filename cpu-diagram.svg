@@ -1,0 +1,1685 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="297mm"
+   height="210mm"
+   viewBox="0 0 297 210"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="cpu-diagram.svg"
+   inkscape:export-filename="/home/mtnash/cpu-diagram.png"
+   inkscape:export-xdpi="513.13135"
+   inkscape:export-ydpi="513.13135"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#f6f2e2"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="1.3613032"
+     inkscape:cx="572.98038"
+     inkscape:cy="426.79692"
+     inkscape:window-width="2560"
+     inkscape:window-height="1600"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g193"
+     inkscape:export-bgcolor="#f6f2e2ff" />
+  <defs
+     id="defs1">
+    <marker
+       style="overflow:visible"
+       id="Triangle"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="Triangle arrow"
+       markerWidth="1"
+       markerHeight="1"
+       viewBox="0 0 1 1"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.5)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         id="path135" />
+    </marker>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <ellipse
+       style="fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.419291;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="path109"
+       cx="199.93703"
+       cy="16.796274"
+       rx="9.6440248"
+       ry="8.3047886" />
+    <text
+       xml:space="preserve"
+       style="font-size:12.1584px;line-height:0.9;font-family:'Noto Sans';-inkscape-font-specification:'Noto Sans, Normal';letter-spacing:0.288763px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.114883;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.3725986"
+       y="14.72992"
+       id="text2"><tspan
+         sodipodi:role="line"
+         id="tspan2"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:12.1584px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.114883;stroke-dasharray:none;stroke-opacity:0"
+         x="6.3725986"
+         y="14.72992">I/O Lines:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.4391856"
+       y="28.062893"
+       id="text3"><tspan
+         sodipodi:role="line"
+         id="tspan3"
+         style="stroke-width:0.1"
+         x="6.4391856"
+         y="28.062893">Clock:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5496316"
+       y="33.04879"
+       id="text4"><tspan
+         sodipodi:role="line"
+         id="tspan4"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.5496316"
+         y="33.04879">tick_fsm</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5496316"
+       y="37.313042"
+       id="text5"><tspan
+         sodipodi:role="line"
+         id="tspan5"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.5496316"
+         y="37.313042">tick_en_instr</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5496316"
+       y="41.699131"
+       id="text6"><tspan
+         sodipodi:role="line"
+         id="tspan6"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.5496316"
+         y="41.699131">tick_en_60hz</tspan></text>
+    <rect
+       style="fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.1136;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect7"
+       width="52.0177"
+       height="2.1713462"
+       x="6.9433899"
+       y="15.847658" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.4391856"
+       y="56.78981"
+       id="text7"><tspan
+         sodipodi:role="line"
+         id="tspan7"
+         style="stroke-width:0.1"
+         x="6.4391856"
+         y="56.78981">Reset:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.18612px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0740471;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.2568655"
+       y="61.356621"
+       id="text8"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0740471"
+         x="6.2568655"
+         y="61.356621"
+         id="tspan9">reset</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.18612px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0740471;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5849509"
+       y="65.403854"
+       id="text10"><tspan
+         sodipodi:role="line"
+         id="tspan10"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0740471"
+         x="6.5849509"
+         y="65.403854">sys_reset</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.4391856"
+       y="78.627144"
+       id="text11"><tspan
+         sodipodi:role="line"
+         id="tspan11"
+         style="stroke-width:0.1"
+         x="6.4391856"
+         y="78.627144">Memory:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6184254"
+       y="83.613037"
+       id="text12"><tspan
+         sodipodi:role="line"
+         id="tspan12"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6184254"
+         y="83.613037">mem_addr</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6184254"
+       y="87.877289"
+       id="text13"><tspan
+         sodipodi:role="line"
+         id="tspan13"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6184254"
+         y="87.877289">mem_read_data</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6184254"
+       y="92.263382"
+       id="text14"><tspan
+         sodipodi:role="line"
+         id="tspan14"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6184254"
+         y="92.263382">mem_write_data</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6184254"
+         y="97.025887"
+         id="tspan15">mem_write_en</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.4391856"
+       y="110.04922"
+       id="text16"><tspan
+         sodipodi:role="line"
+         id="tspan16"
+         style="stroke-width:0.1"
+         x="6.4391856"
+         y="110.04922">Graphics:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6131368"
+       y="115.03511"
+       id="text17"><tspan
+         sodipodi:role="line"
+         id="tspan17"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="115.03511">gfx_cmd</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6131368"
+       y="119.29936"
+       id="text18"><tspan
+         sodipodi:role="line"
+         id="tspan18"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="119.29936">gfx_x, gfx_y</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6131368"
+       y="123.68546"
+       id="text20"><tspan
+         sodipodi:role="line"
+         id="tspan19"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="123.68546">gfx_n, gfx_i</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="128.44797"
+         id="tspan20">gfx_plane</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5873394"
+       y="133.74409"
+       id="text21"><tspan
+         sodipodi:role="line"
+         id="tspan21"
+         style="stroke-width:0.1"
+         x="6.5873394"
+         y="133.74409">hires</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6131368"
+       y="138.56485"
+       id="text23"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="138.56485"
+         id="tspan24">gfx_busy</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="143.32735"
+         id="tspan25">gfx_collision</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5873508"
+       y="157.72229"
+       id="text26"><tspan
+         sodipodi:role="line"
+         id="tspan26"
+         style="stroke-width:0.1"
+         x="6.5873508"
+         y="157.72229">Audio:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6131368"
+       y="162.79924"
+       id="text28"><tspan
+         sodipodi:role="line"
+         id="tspan28"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="162.79924">audio_pitch</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="167.56174"
+         id="tspan34">audio_pattern</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.5873508"
+       y="178.82788"
+       id="text35"><tspan
+         sodipodi:role="line"
+         id="tspan35"
+         style="stroke-width:0.1"
+         x="6.5873508"
+         y="178.82788">Debug:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="6.6131368"
+       y="184.51956"
+       id="text37"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="184.51956"
+         id="tspan37">[12 outputs</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="6.6131368"
+         y="189.28206"
+         id="tspan38">  omitted]</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:12.1584px;line-height:0.9;font-family:'Noto Sans';-inkscape-font-specification:'Noto Sans, Normal';letter-spacing:0.288763px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.114883;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.39682"
+       y="14.72992"
+       id="text39"><tspan
+         sodipodi:role="line"
+         id="tspan39"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:12.1584px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.114883;stroke-dasharray:none;stroke-opacity:0"
+         x="241.39682"
+         y="14.72992">Memories:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.46341"
+       y="28.062893"
+       id="text40"><tspan
+         sodipodi:role="line"
+         id="tspan40"
+         style="stroke-width:0.1"
+         x="241.46341"
+         y="28.062893">Registers:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.57385"
+       y="34.360989"
+       id="text41"><tspan
+         sodipodi:role="line"
+         id="tspan41"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="34.360989">regs (16x 8-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="39.123493"
+         id="tspan67">saved_regs (..)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="43.885994"
+         id="tspan68">pc (12-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="48.648499"
+         id="tspan69">i (16-bit)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.57385"
+       y="41.699131"
+       id="text43"><tspan
+         sodipodi:role="line"
+         id="tspan43"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="41.699131" /></text>
+    <rect
+       style="fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.1136;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect43"
+       width="52.0177"
+       height="2.1713462"
+       x="241.96762"
+       y="15.847658" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.46341"
+       y="60.847584"
+       id="text70"><tspan
+         sodipodi:role="line"
+         id="tspan70"
+         style="stroke-width:0.1"
+         x="241.46341"
+         y="60.847584">Stack:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.57385"
+       y="67.145683"
+       id="text74"><tspan
+         sodipodi:role="line"
+         id="tspan71"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="67.145683">stack (16x 12-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="71.908188"
+         id="tspan74">sp (4-bit)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="126.94209"
+       y="65.537468"
+       id="text74-5"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="126.94209"
+         y="65.537468"
+         id="tspan74-2">*LDI long</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.46341"
+       y="83.360573"
+       id="text76"><tspan
+         sodipodi:role="line"
+         id="tspan76"
+         style="stroke-width:0.1"
+         x="241.46341"
+         y="83.360573">Timers:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.57385"
+       y="89.658669"
+       id="text78"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="89.658669"
+         id="tspan78">dt (delay, 8-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="94.421173"
+         id="tspan79">st (sound, 8-bit)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.46341"
+       y="106.15316"
+       id="text80"><tspan
+         sodipodi:role="line"
+         id="tspan80"
+         style="stroke-width:0.1"
+         x="241.46341"
+         y="106.15316">State:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.57385"
+       y="111.65151"
+       id="text82"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="111.65151"
+         id="tspan82">state (5-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="116.41402"
+         id="tspan83">fetch_large_arg..</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="121.17652"
+         id="tspan84">opcode (16-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="125.93902"
+         id="tspan94">lw_offset (4-bit)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.57385"
+       y="142.30551"
+       id="text89"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="142.30551"
+         id="tspan89">past_keeb (16-bit)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="147.06801"
+         id="tspan92">waitk_held (flag)</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="241.57385"
+         y="151.83052"
+         id="tspan93">waitk_key (4-bit)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="241.46341"
+       y="136.80716"
+       id="text90"><tspan
+         sodipodi:role="line"
+         id="tspan90"
+         style="stroke-width:0.1"
+         x="241.46341"
+         y="136.80716">Keyboard:</tspan></text>
+    <rect
+       style="fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0832869;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect94"
+       width="21.069201"
+       height="21.069201"
+       x="59.491505"
+       y="-48.834091"
+       transform="matrix(0.84950268,0.5275843,-0.84950268,0.5275843,0,0)" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="82.0084"
+       y="16.746637"
+       id="text95"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="82.0084"
+         y="16.746637"
+         id="tspan96">Initial</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="84.910881"
+       y="21.329447"
+       id="text97"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="84.910881"
+         y="21.329447"
+         id="tspan97">State</tspan></text>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.8;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 112.68726,16.841558 13.47208,0.0072"
+       id="path97"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.03501"
+       y="12.914436"
+       id="text98"><tspan
+         sodipodi:role="line"
+         style="fill:#6a7d40;fill-opacity:1;stroke-width:1"
+         x="112.03501"
+         y="12.914436"
+         id="tspan99">Branch</tspan></text>
+    <rect
+       style="fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0832869;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect100"
+       width="21.069201"
+       height="21.069201"
+       x="93.114655"
+       y="-82.457245"
+       transform="matrix(0.84950268,0.5275843,-0.84950268,0.5275843,0,0)" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="136.2354"
+       y="18.422485"
+       id="text100"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="136.2354"
+         y="18.422485"
+         id="tspan100">Procedure</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="136.2354"
+         y="23.184988"
+         id="tspan104" /></text>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.4;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 134.10208,26.93596 3.46629,-3.394075"
+       id="path101"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <text
+       xml:space="preserve"
+       style="font-size:12.1584px;line-height:0.9;font-family:'Noto Sans';-inkscape-font-specification:'Noto Sans, Normal';letter-spacing:0.288763px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.114883;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="86.67057"
+       y="34.910255"
+       id="text101"><tspan
+         sodipodi:role="line"
+         id="tspan101"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:12.1584px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.114883;stroke-dasharray:none;stroke-opacity:0"
+         x="86.67057"
+         y="34.910255" /></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="114.5752"
+       y="28.296648"
+       id="text102"><tspan
+         sodipodi:role="line"
+         style="fill:#6a7d40;fill-opacity:1;stroke-width:1"
+         x="114.5752"
+         y="28.296648"
+         id="tspan102">Inputs</tspan><tspan
+         sodipodi:role="line"
+         style="fill:#6a7d40;fill-opacity:1;stroke-width:1"
+         x="114.5752"
+         y="33.059151"
+         id="tspan103">&amp; Memories</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="160.01624"
+       y="28.296648"
+       id="text106"><tspan
+         sodipodi:role="line"
+         style="fill:#6a7d40;fill-opacity:1;stroke-width:1"
+         x="160.01624"
+         y="28.296648"
+         id="tspan105">   Outputs</tspan><tspan
+         sodipodi:role="line"
+         style="fill:#6a7d40;fill-opacity:1;stroke-width:1"
+         x="160.01624"
+         y="33.059151"
+         id="tspan106">&amp; Memories</tspan></text>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.4;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 160.87392,22.691019 3.46629,3.394075"
+       id="path106"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.8;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 168.71211,16.839462 17.87142,0.0096"
+       id="path107"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="194.05186"
+       y="15.295796"
+       id="text108"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="194.05186"
+         y="15.295796"
+         id="tspan108">Next </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="193.04823"
+       y="20.771431"
+       id="text109"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="193.04823"
+         y="20.771431"
+         id="tspan109">State</tspan></text>
+    <rect
+       style="fill:#00aad4;fill-opacity:1;stroke:#545454;stroke-width:0.660431;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect111"
+       width="1.3164546"
+       height="7.847496"
+       x="45.017151"
+       y="125.61888" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="47.515587"
+       y="128.89621"
+       id="text113"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.515587"
+         y="128.89621"
+         id="tspan113">Modified by</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.515587"
+         y="133.65871"
+         id="tspan114">specific opcodes</tspan></text>
+    <rect
+       style="fill:#782121;fill-opacity:1;stroke:#545454;stroke-width:0.660431;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect114"
+       width="1.3164546"
+       height="7.847496"
+       x="45.114662"
+       y="135.31595" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="47.703403"
+       y="141.48415"
+       id="text116"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.703403"
+         y="141.48415"
+         id="tspan116">Returned by GPU</tspan></text>
+    <rect
+       style="fill:#00aad4;fill-opacity:1;stroke:#545454;stroke-width:0.660431;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect117"
+       width="1.3164546"
+       height="7.847496"
+       x="44.784531"
+       y="159.75328" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="47.282967"
+       y="163.03061"
+       id="text118"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.282967"
+         y="163.03061"
+         id="tspan117">Modified by</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.282967"
+         y="167.79311"
+         id="tspan118">specific opcodes</tspan></text>
+    <rect
+       style="fill:#00d455;fill-opacity:1;stroke:#545454;stroke-width:0.767459;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect118"
+       width="1.2094258"
+       height="11.53491"
+       x="45.070663"
+       y="111.84872" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="47.359119"
+       y="116.64172"
+       id="text120"><tspan
+         sodipodi:role="line"
+         id="tspan119"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.359119"
+         y="116.64172">Calculated in</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.359119"
+         y="121.40423"
+         id="tspan121">terms of state</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.359119"
+         y="126.16673"
+         id="tspan120" /></text>
+    <rect
+       style="fill:#00d455;fill-opacity:1;stroke:#545454;stroke-width:0.767459;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect121"
+       width="1.2094258"
+       height="11.53491"
+       x="44.908524"
+       y="180.32693" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="47.19698"
+       y="185.11993"
+       id="text124"><tspan
+         sodipodi:role="line"
+         id="tspan122"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.19698"
+         y="185.11993">Calculated in</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.19698"
+         y="189.88243"
+         id="tspan123">terms of state</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="47.19698"
+         y="194.64494"
+         id="tspan124" /></text>
+    <rect
+       style="fill:#782121;fill-opacity:1;stroke:#545454;stroke-width:0.471075;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect124"
+       width="1.5058107"
+       height="3.4905329"
+       x="46.60902"
+       y="84.802589" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="49.112762"
+       y="88.155823"
+       id="text125"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="49.112762"
+         y="88.155823"
+         id="tspan125">Returned by RAM</tspan></text>
+    <rect
+       style="fill:#00aad4;fill-opacity:1;stroke:#545454;stroke-width:0.675714;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect125"
+       width="1.3011715"
+       height="8.3113871"
+       x="46.711338"
+       y="89.025208" />
+    <rect
+       style="fill:#00aad4;fill-opacity:1;stroke:#545454;stroke-width:0.479443;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect126"
+       width="1.4974427"
+       height="3.6358466"
+       x="46.613201"
+       y="80.24054" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="49.112762"
+       y="93.119553"
+       id="text126"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="49.112762"
+         y="93.119553"
+         id="tspan126">Modified by</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="49.112762"
+         y="97.882057"
+         id="tspan127">various procedures</tspan></text>
+    <rect
+       style="fill:#782121;fill-opacity:1;stroke:#545454;stroke-width:1.38916;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect129"
+       width="1.2286019"
+       height="37.202862"
+       x="46.712021"
+       y="28.976273" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="49.112762"
+       y="46.822754"
+       id="text129"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="49.112762"
+         y="46.822754"
+         id="tspan129">From Central</tspan><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="49.112762"
+         y="51.585258"
+         id="tspan130">Control Unit</tspan></text>
+    <g
+       id="g142"
+       transform="translate(-8.9210832,-0.04927378)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.451594;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect130"
+         width="23.540777"
+         height="7.8536239"
+         x="121.37476"
+         y="51.69315" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="57.351593"
+         id="text132"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="57.351593"
+           id="tspan132">SREADHI</tspan></text>
+    </g>
+    <g
+       id="g143"
+       transform="translate(22.980762,-11.171874)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.451594;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect133"
+         width="23.540777"
+         height="7.8536239"
+         x="121.37476"
+         y="62.81575" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="68.474197"
+         id="text133"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="68.474197"
+           id="tspan133">SREADLO</tspan></text>
+    </g>
+    <g
+       id="g144"
+       transform="translate(54.882607,-22.572539)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.544684;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect134"
+         width="34.246281"
+         height="7.8536239"
+         x="121.37476"
+         y="74.216415" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="79.874863"
+         id="text134"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="79.874863"
+           id="tspan134">SCOMP_START</tspan></text>
+    </g>
+    <g
+       id="g145"
+       transform="translate(33.645792,11.581162)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.589294;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect135"
+         width="40.085648"
+         height="7.8536239"
+         x="121.37476"
+         y="84.921921" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="90.580368"
+         id="text135"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="90.580368"
+           id="tspan135">SCOMP_GFXWAIT</tspan></text>
+    </g>
+    <g
+       id="g146"
+       transform="translate(0.27142584,39.277963)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect136"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="95.071297" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="100.72974"
+         id="text136"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="100.72974"
+           id="tspan136">SCOMP_LD_SWMEM</tspan></text>
+    </g>
+    <g
+       id="g147"
+       transform="translate(0.41877844,63.454282)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect137"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="105.3597" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="111.01814"
+         id="text137"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="111.01814"
+           id="tspan137">SCOMP_LD_LFMEM</tspan></text>
+    </g>
+    <g
+       id="g148"
+       transform="translate(0.36534994,80.841399)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect138"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="115.64811" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="121.30655"
+         id="text138"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="121.30655"
+           id="tspan138">SCOMP_LD_LWREG</tspan></text>
+    </g>
+    <g
+       id="g149"
+       transform="translate(0.36534994,56.793991)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect139"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="125.93652" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="131.59496"
+         id="text139"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="131.59496"
+           id="tspan139">SCOMP_LD_SFLAG</tspan></text>
+    </g>
+    <g
+       id="g150"
+       transform="matrix(0.74763342,0,0,0.74763342,93.629979,73.969689)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect140"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="136.22493" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="141.88336"
+         id="text140"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="141.88336"
+           id="tspan140">SCOMP_LD_LAUD2</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 136.09781,52.780903 6.03334,0.01133"
+       id="path160"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.672499;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 144.37137,58.678763 -6.07691,0.01128"
+       id="path161"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 167.88633,55.495625 6.03334,0.01133"
+       id="path162"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.44675"
+       y="49.861588"
+       id="text163"><tspan
+         sodipodi:role="line"
+         id="tspan163"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.81944px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;stroke-width:0.1"
+         x="112.44675"
+         y="49.861588">Loading Opcodes:</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.44675"
+       y="75.096863"
+       id="text164"><tspan
+         sodipodi:role="line"
+         id="tspan164"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.81944px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;stroke-width:0.1"
+         x="112.44675"
+         y="75.096863">Typical Opcode Execution:</tspan></text>
+    <g
+       id="g165"
+       transform="translate(-8.9210832,3.022903)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.544684;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect164"
+         width="34.246281"
+         height="7.8536239"
+         x="121.37476"
+         y="74.216415" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="79.874863"
+         id="text165"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="79.874863"
+           id="tspan165">SCOMP_START</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 146.6608,81.027939 6.03334,0.01133"
+       id="path165"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <g
+       id="g166"
+       transform="translate(33.617158,3.022903)">
+      <rect
+         style="fill:#ab9e69;fill-opacity:1;stroke:none;stroke-width:0.544684;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect165"
+         width="34.246281"
+         height="7.8536239"
+         x="121.37476"
+         y="74.216415" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="79.874863"
+         id="text166"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#6a7d40;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="79.874863"
+           id="tspan166">&lt;PROCEDURE&gt;</tspan></text>
+    </g>
+    <rect
+       style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.451594;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect166"
+       width="23.540777"
+       height="7.8536239"
+       x="197.52533"
+       y="77.239319" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="198.89981"
+       y="82.897766"
+       id="text167"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="198.89981"
+         y="82.897766"
+         id="tspan167">SREADHI</tspan></text>
+    <rect
+       style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.451594;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       id="rect170"
+       width="23.540777"
+       height="7.8536239"
+       x="203.46062"
+       y="96.50309" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="204.8351"
+       y="102.16153"
+       id="text171"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+         x="204.8351"
+         y="102.16153"
+         id="tspan171">SREADHI</tspan></text>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 189.19904,81.027939 6.03334,0.01133"
+       id="path167"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.44675"
+       y="94.360626"
+       id="text168"><tspan
+         sodipodi:role="line"
+         id="tspan168"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.81944px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;stroke-width:0.1"
+         x="112.44675"
+         y="94.360626">Opcodes Running GFX Cmds:</tspan></text>
+    <g
+       id="g169"
+       transform="translate(-8.9210832,22.286668)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.544684;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect168"
+         width="34.246281"
+         height="7.8536239"
+         x="121.37476"
+         y="74.216415" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="79.874863"
+         id="text169"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="79.874863"
+           id="tspan169">SCOMP_START</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 146.6608,100.2917 6.03334,0.0113"
+       id="path169"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 195.00863,100.2917 6.03334,0.0113"
+       id="path171"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="151.72708"
+       y="109.43384"
+       id="text172"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="151.72708"
+         y="109.43384"
+         id="tspan172">while (!gfx_busy)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.44675"
+       y="119.09013"
+       id="text173"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.81944px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;stroke-width:0.1"
+         x="112.44675"
+         y="119.09013"
+         id="tspan174">Opcodes Performing Memory</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10.5833px;line-height:0.9;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#6a7d40;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.44675"
+       y="126.24867"
+       id="text175"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.81944px;font-family:'Data 70';-inkscape-font-specification:'Data 70, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;stroke-width:0.1"
+         x="112.44675"
+         y="126.24867"
+         id="tspan175">Accesses of Unusual Size</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.57162"
+       y="133.45676"
+       id="text176"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="112.57162"
+         y="133.45676"
+         id="tspan176">Fx33 Vx -&gt; BCD -&gt; RAM[I+:3]</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.57162"
+       y="147.31244"
+       id="text177"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="112.57162"
+         y="147.31244"
+         id="tspan177">(Fx55 V[0:x] OR 5xy2 V[x:y]) -&gt; RAM[I+:x]</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.57162"
+       y="161.54913"
+       id="text179"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="112.57162"
+         y="161.54913"
+         id="tspan179">RAM[I+:x] -&gt; (Fx65 V[0:x] OR 5xy3 V[x:y])</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.57162"
+       y="181.61179"
+       id="text180"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="112.57162"
+         y="181.61179"
+         id="tspan180">Fn75 V[0:x] -&gt; F[0:x] </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.57162"
+       y="195.37222"
+       id="text181"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="112.57162"
+         y="195.37222"
+         id="tspan181">Fn85 F[0:x] -&gt; V[0:x] </tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.16819px;writing-mode:lr-tb;direction:ltr;fill:#545454;fill-opacity:1;stroke:#545454;stroke-width:0.0669137;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+       x="112.24174"
+       y="167.52132"
+       id="text182"><tspan
+         sodipodi:role="line"
+         style="font-style:normal;font-variant:normal;font-weight:300;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Light';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#545454;fill-opacity:1;stroke-width:0.0669137"
+         x="112.24174"
+         y="167.52132"
+         id="tspan182">F002 MEM[I+:16] -&gt; audio_pattern</tspan></text>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 113.3591,138.45605 6.03334,0.0113"
+       id="path182"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <g
+       id="g183"
+       transform="translate(0.27142584,53.571171)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect182"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="95.071297" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="100.72974"
+         id="text183"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="100.72974"
+           id="tspan183">SCOMP_LD_SWMEM</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 113.3591,152.74926 6.03334,0.0113"
+       id="path183"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 113.3591,172.9637 6.03334,0.0113"
+       id="path184"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 113.3591,186.75023 6.03334,0.0113"
+       id="path185"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#ab9e69;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 113.3591,200.4429 6.03334,0.0113"
+       id="path186"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.672499;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 164.75138,138.425 6.07691,0.0113"
+       id="path188"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <g
+       id="g188"
+       transform="translate(51.789676,-12.141746)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect188"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="146.51334" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="152.17177"
+         id="text188"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="152.17177"
+           id="tspan188">SCOMP_LD_LDONE</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.672499;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 164.75138,152.58418 6.07691,0.0113"
+       id="path189"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <g
+       id="g189"
+       transform="translate(51.789676,2.0174362)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect189"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="146.51334" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="152.17177"
+         id="text189"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="152.17177"
+           id="tspan189">SCOMP_LD_LDONE</tspan></text>
+    </g>
+    <g
+       id="g190"
+       transform="matrix(0.74763342,0,0,0.74763342,93.585511,82.383542)">
+      <rect
+         style="fill:#7c7c7c;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect190"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="115.64811" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="121.30655"
+         id="text190"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="121.30655"
+           id="tspan190">SCOMP_LD_LWREG</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.779109;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 165.06222,170.28004 16.25372,0.006"
+       id="path190"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.779109;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 165.23036,173.39071 16.14406,4.35416"
+       id="path191"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.672499;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 164.75138,186.72724 6.07691,0.0113"
+       id="path192"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <g
+       id="g192"
+       transform="translate(51.789676,36.160488)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect192"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="146.51334" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="152.17177"
+         id="text192"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="152.17177"
+           id="tspan192">SCOMP_LD_LDONE</tspan></text>
+    </g>
+    <g
+       id="g193"
+       transform="matrix(0.74763342,0,0,0.74763342,86.187272,85.159866)">
+      <rect
+         style="fill:#7c7c7c;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect193"
+         width="43.144363"
+         height="7.8536239"
+         x="131.19913"
+         y="142.27069" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="132.57361"
+         y="147.92912"
+         id="text193"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="132.57361"
+           y="147.92912"
+           id="tspan193">SCOMP_LD_LFMEM</tspan></text>
+      <rect
+         style="fill:#7c7c7c;fill-opacity:1;stroke:#6d6d6d;stroke-width:1.07004;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
+         id="rect202"
+         width="0.75572067"
+         height="213.61707"
+         x="31.58161"
+         y="-54.70779" />
+    </g>
+    <g
+       id="g194"
+       transform="matrix(0.74763342,0,0,0.74763342,93.585511,111.9362)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect194"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="115.64811" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="121.30655"
+         id="text194"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="121.30655"
+           id="tspan194">SCOMP_LD_LDONE</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.779109;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 165.06222,202.83612 16.25372,-0.006"
+       id="path194"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.779109;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 165.23036,199.72545 16.14406,-4.35416"
+       id="path195"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#6d6d6d;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 216.3063,138.14961 6.03334,0.0113"
+       id="path196"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#6d6d6d;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 216.3063,152.17809 6.03334,0.0113"
+       id="path197"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#6d6d6d;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 216.3063,186.36259 6.03334,0.0113"
+       id="path198"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <g
+       id="g198"
+       transform="matrix(0.74763342,0,0,0.74763342,145.04847,66.981613)">
+      <rect
+         style="fill:#7c7c7c;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect198"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="136.22493" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="141.88336"
+         id="text198"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="141.88336"
+           id="tspan198">SCOMP_LD_LFMEM</tspan></text>
+    </g>
+    <g
+       id="g199"
+       transform="matrix(0.74763342,0,0,0.74763342,145.10169,89.237927)">
+      <rect
+         style="fill:#545454;fill-opacity:1;stroke:none;stroke-width:0.611364;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         id="rect199"
+         width="43.144363"
+         height="7.8536239"
+         x="121.37476"
+         y="115.64811" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;line-height:0.9;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:0.251354px;writing-mode:lr-tb;direction:ltr;fill:#d0d8bc;fill-opacity:1;stroke:#545454;stroke-width:0.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0"
+         x="122.74924"
+         y="121.30655"
+         id="text199"><tspan
+           sodipodi:role="line"
+           style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:5.29167px;font-family:Iosevka;-inkscape-font-specification:'Iosevka, Medium';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#d0d8bc;fill-opacity:1;stroke-width:0.1"
+           x="122.74924"
+           y="121.30655"
+           id="tspan199">SCOMP_LD_LDONE</tspan></text>
+    </g>
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.779109;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 216.57839,180.13785 16.25372,-0.006"
+       id="path199"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#782121;stroke-width:0.779109;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 216.74653,177.02718 16.14406,-4.35416"
+       id="path200"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#6d6d6d;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 268.00284,178.56865 6.03334,0.0113"
+       id="path201"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+    <path
+       style="display:inline;fill:none;fill-rule:evenodd;stroke:#6d6d6d;stroke-width:0.671544;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#Triangle)"
+       d="m 216.50361,201.4572 6.03334,0.0113"
+       id="path202"
+       inkscape:connector-type="polyline"
+       inkscape:connector-curvature="0" />
+  </g>
+</svg>

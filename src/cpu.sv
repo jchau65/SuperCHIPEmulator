@@ -274,8 +274,6 @@ module CPU(
   localparam SCOMP_LD_SFLAG= 6'b111100; // save to flags
   localparam SCOMP_LD_LAUD2= 6'b100101; // save to audio buffer
   localparam SCOMP_LD_LDONE= 6'b101101; // clean up
-  // S1E
-  localparam SSETPC        = 6'b000011; // update PC value
 
   // STAGE ONE - FETCH INSTRUCTION
   // - read 2 bytes @ PC from ram -> `opcode`
@@ -551,14 +549,15 @@ module CPU(
       // -- Fx65/5xy3 p2 (LWREG) (same as Fx85) // mem_read_data is set
       // --- Fx85 (LWREG) (same as Fx65/5xy3)
       SCOMP_LD_LWREG: begin
-        regs[lr_offset] <= opcode ==? 16'hF?85 ? saved_regs[x] : mem_read_data;
+        regs[lr_offset] <= opcode ==? 16'hF?85 ? saved_regs[lw_offset] : mem_read_data;
         ld_loop();
         if (lw_offset < lw_end_offset && (opcode ==? 16'hF?65 || opcode ==? 16'h5??3))
           state <= SCOMP_LD_LFMEM;
       end
       // --- Fx75 (SFLAG)
       SCOMP_LD_SFLAG: begin
-        saved_regs[lr_offset] <= regs[x];
+        saved_regs[lw_offset] <= regs[lw_offset];
+        ld_loop();
       end
       // -- F002 p2 LDAUD2 // mem_read_data is set
       SCOMP_LD_LAUD2: begin
