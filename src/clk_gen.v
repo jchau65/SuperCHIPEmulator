@@ -21,6 +21,7 @@ module clk_gen #(
     input  wire        load_done,      // enables instruction stepping once rom is loaded
     input  wire [15:0] rom_ipf,        // target instructions per frame (e.g. 20, 500..1000)
     input  wire        cpu_fetch,      // 1 while the cpu is waiting for tick_en_instr to fetch (cpu dbg_cycle_done)
+    input  wire        freeze_cpu,     // freeze cpu while held high
     output reg         tick_fsm = 1'b0, // cpu fsm clock output (free-running, so the cpu still gets clock edges during reset)
     output reg         tick_en_instr,  // high when current fsm cycle may step an instruction
     output reg         tick_en_60hz    // high for one tick_fsm period at 60 hz for delay/sound timers
@@ -46,7 +47,7 @@ module clk_gen #(
     // generate divided tick_fsm clock from 100 mhz clk
     // NOT reset by sys_rst_n: the cpu uses synchronous resets clocked by tick_fsm,
     // so tick_fsm has to keep running while reset is held or the cpu never resets
-    always @(posedge clk) begin
+    always @(posedge clk) if (!freeze_cpu) begin
         if (fsm_toggle) begin
             fsm_div_cnt <= 32'd0;
             tick_fsm    <= ~tick_fsm;

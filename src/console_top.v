@@ -133,7 +133,7 @@ module console_top #(
 
     clk_gen #(.CLK_HZ(CLK_HZ)) u_clk_gen (
         .clk(clk), .sys_rst_n(sys_rst_n), .load_done(load_done),
-        .rom_ipf(ipf), .cpu_fetch(cpu_fetch),
+        .rom_ipf(ipf), .cpu_fetch(cpu_fetch), .freeze_cpu(sw_s[15]),
         .tick_fsm(tick_fsm), .tick_en_instr(tick_en_instr), .tick_en_60hz(tick_60hz)
     );
 

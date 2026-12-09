@@ -330,10 +330,10 @@ module runner;
       tick();
       report_cpu_updates();
       step_external();
-      // if (tick_count >= 50000 && tick_count < 51000) begin
-      //   keeb[3] = 1'b1;
-      //   keeb_last = 4'd3;
-      // end
+      if (tick_count >= 50000 && tick_count < 51000) begin
+        keeb[3] = 1'b1;
+        keeb_last = 4'd3;
+      end
       // if (tick_count >= 52000) begin
       //   keeb[3] = 1'b0;
       // end
