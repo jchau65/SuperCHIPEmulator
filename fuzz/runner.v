@@ -92,7 +92,7 @@ module runner;
   localparam MAX_NUM_TICKS = 200000;
   integer tick_count = 0;
 
-  localparam INSTRS_PER_TMTICK = 500; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
+  localparam INSTRS_PER_TMTICK = 1000; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
   integer tmtick_counter = 0;
 
   localparam TICKS_FOR_GPU = 5; // max # of cycles to wait for (ish) for a gpu op. actual # is randomized
@@ -330,12 +330,13 @@ module runner;
       tick();
       report_cpu_updates();
       step_external();
-      if (tick_count == 10000) begin
-        keeb[3] = 1'b1;
-      end
-      if (tick_count == 10100) begin
-        keeb[3] = 1'b0;
-      end
+      // if (tick_count >= 50000 && tick_count < 51000) begin
+      //   keeb[3] = 1'b1;
+      //   keeb_last = 4'd3;
+      // end
+      // if (tick_count >= 52000) begin
+      //   keeb[3] = 1'b0;
+      // end
     end
 
     #10 $finish;

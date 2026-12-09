@@ -23,7 +23,7 @@ module spi_master (
 
     // spi half-period reload values: f_sclk = 100 mhz / (2 * half_period)
     localparam [15:0] INIT_HALF_PERIOD = 16'd250; // 100 mhz / (2*250) = 200 khz (<= 400 khz limit)
-    localparam [15:0] FAST_HALF_PERIOD = 16'd4;   // 100 mhz / (2*4)   = 12.5 mhz
+    localparam [15:0] FAST_HALF_PERIOD = 16'd25;   // 100 mhz / (2*4)   = 12.5 mhz
 
     // clock divider, bit counter, and shift registers
     reg [15:0] div_cnt;     // counts 100 mhz cycles per half-period of sd_sclk
