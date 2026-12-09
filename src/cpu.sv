@@ -439,15 +439,15 @@ module CPU(
           16'hF?0A:
             if (waitk_held) begin
               if (keeb[waitk_key] == 1'b0) begin
-                waitk_held = 1'b0;
-                jump_instr(pc); // pc changed in lower branch
+                regs[x] <= {4'b0, waitk_key};
+                waitk_held <= 1'b0;
+                next_instr();
               end
               // if keyboard contains any new keys that it did not
               // contain before, a key must have been pressed
             end else if (|(keeb ^ (past_keeb & keeb))) begin
-              waitk_held = 1'b1;
-              waitk_key  = keeb_last;
-              pc <= pc + 12'd2; // for parity with emulator
+              waitk_held <= 1'b1;
+              waitk_key  <= keeb_last;
             end // implicitly loops because state is not changed!
 
           // 6XKK => LOAD X<=KK

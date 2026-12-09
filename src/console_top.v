@@ -41,7 +41,7 @@ module console_top #(
     // 1 = load the ROM picked by SW[2:0] from the SD card (sd_bootloader)
     // 0 = skip the SD card and run BUILTIN_ROM, baked into RAM at 0x200 (board bring-up)
     parameter BOOT_FROM_SD    = 0,
-    parameter BUILTIN_ROM     = "t8nks.mem"
+    parameter BUILTIN_ROM     = "skyward.mem"
 ) (
     input  wire        CLK100MHZ,
     input  wire        CPU_RESETN,     // red reset button, active low
@@ -189,7 +189,6 @@ module console_top #(
 
     // CPU -> audio / debug / status
     wire [7:0]   audio_pitch;
-    //wire [7:0]   audio_bytes [15:0];       // the CPU keeps the pattern as 16 bytes
     wire [127:0] audio_pattern;            // audio.v wants it flat, first byte in bits 127:120
     wire         sound_on;
     wire [15:0]  dbg_pc, dbg_opcode;

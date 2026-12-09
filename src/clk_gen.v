@@ -70,6 +70,9 @@ module clk_gen #(
                 frame_pending     <= 1'b1;
                 ipf_used_in_frame <= instr_step ? 16'd1 : 16'd0;
             end else begin
+                if (fsm_div_cnt >= FSM_HALF_DIV - 1 && tick_fsm) begin
+                    tick_en_60hz      <= 1'b0;
+                end
                 frame_div_cnt <= frame_div_cnt + 32'd1;
                 if (instr_step && ipf_used_in_frame != 16'hffff)
                     ipf_used_in_frame <= ipf_used_in_frame + 16'd1;
