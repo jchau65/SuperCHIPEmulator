@@ -46,10 +46,10 @@ module RAM #(
             $readmemh(ROM_FILE, mem, 16'h0200);
     end
 
-    // Port A: loader owns it until load_done, then the CPU
-    wire [15:0] addr_a = load_done ? cpu_addr       : load_addr;
-    wire [7:0]  data_a = load_done ? cpu_write_data : load_data;
-    wire        we_a   = load_done ? (sys_rst_n && cpu_write_en) : load_we;
+    // // Port A: loader owns it until load_done, then the CPU
+    // wire [15:0] addr_a = load_done ? cpu_addr       : load_addr;
+    // wire [7:0]  data_a = load_done ? cpu_write_data : load_data;
+    // wire        we_a   = load_done ? (sys_rst_n && cpu_write_en) : load_we;
 
     always @(posedge clk) begin
         if (we_a)
@@ -61,5 +61,27 @@ module RAM #(
     always @(posedge clk) begin
         gfx_read_data <= mem[gfx_addr];
     end
+
+    localparam CLEAR_ON_RESET = (ROM_FILE == "");
+
+    reg[15:0] clr_addr = 16'h0200;
+    reg [15:0] clr_done = 1'b0;
+    always @(posedge clk) begin
+        if (sys_rst_n) begin
+            clr_addr <= 16'h0200;
+            clr_done <= 1'b0;
+        end else if (!clr_done) begin
+            clr_addr <= clr_addr + 16'd1;
+            if (clr_addr == 16'hFFFF) 
+            begin clr_done <= 1;
+                clr_addr <= 16'h0200;
+            end
+        end
+    end
+    wire clearing = CLEAR_ON_RESET && !sys_rst_n && !clr_done;
+
+    wire [15:0] addr_a = clearing ? clr_addr : (load_done ? cpu_addr : load_addr);
+    wire [7:0]  data_a = clearing ? clr_addr : (load_done ? cpu_write_data : load_data);
+    wire        we_a   = clearing ? clr_addr : (load_done ? (sys_rst_n && cpu_write_en) : load_we);
 
 endmodule

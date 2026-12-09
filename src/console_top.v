@@ -40,7 +40,7 @@ module console_top #(
     parameter DEBOUNCE_CYCLES = 20_000_000,     // 10 ms: button must be released this long
     // 1 = load the ROM picked by SW[2:0] from the SD card (sd_bootloader)
     // 0 = skip the SD card and run BUILTIN_ROM, baked into RAM at 0x200 (board bring-up)
-    parameter BOOT_FROM_SD    = 0,
+    parameter BOOT_FROM_SD    = 1,
     parameter BUILTIN_ROM     = "skyward.mem"
 ) (
     input  wire        CLK100MHZ,
