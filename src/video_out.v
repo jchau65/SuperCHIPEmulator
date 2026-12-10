@@ -99,3 +99,18 @@ module video_out (
     assign vga_b = rgb[3:0];
 
 endmodule
+
+// I gave my code to AI and it pointed out to me that 
+// I need to subtract the count by 80 because once scaled 
+// there are 320 (64x5)  pixels being used so 160 unused. 80 
+// comes from splitting the unused pixels above and below the 
+// screen. I needed help from AI to calculate the framebuffer's 
+// address and synchronizing signals. I learned that the framebuffer 
+// uses synchronization memory reads, so it takes one clock cycle 
+// to retrieve a requested pixel. I learned that I needed to delay 
+// the control and synchronization signals by one clock cycle so 
+// they can all correspond to the correct pixel. For the framebuffer's 
+// address I learned about the applications of concatenations where it 
+// combines the bits of the variables pixel_y and pixel_x. I also learned 
+// that we can just assign color codes to bits and modify as pleased, I thought 
+// I would have to code every color (and do weird science testing). 
