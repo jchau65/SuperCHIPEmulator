@@ -6,6 +6,8 @@ Made for EC311 2026 - Team: Working Green Line - Members: Rose, Jackie, Callie, 
 
 **Demo**: <https://www.youtube.com/watch?v=TODO>
 
+![The FPGA running Skyward](doc/skyward.png)
+
 ## Project Structure
 - `src/`: Main Verilog/SystemVerilog sources
 - `test/`: Verilog testbenches for most modules
