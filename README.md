@@ -1,0 +1,51 @@
+# XO-CHIP Game Console Implementation
+
+A complete implementation of the XO-CHIP 8-bit Fantasy Console for FPGAs. Tested and working against [Octo](https://johnearnest.github.io/Octo/) using [xoc-fuzz](https://git.fawkes.io/mtnash/xoc-fuzz) and [Timendus's CHIP-8 Test Suite](https://github.com/Timendus/chip8-test-suite).
+
+Made for EC311 2026 - Team: Working Green Line - Members: Rose, Jackie, Callie, Kai (Jiayi)
+
+**Demo**: <https://www.youtube.com/watch?v=TODO>
+
+## Project Structure
+- `src/`: Main Verilog/SystemVerilog sources
+- `test/`: Verilog testbenches for most modules
+- `fuzz/runner.v`: SystemVerilog harness for running the CPU with [xoc-fuzz](https://git.fawkes.io/mtnash/xoc-fuzz)
+- `constraints/`: Constraints file for implementation on the Nexsys A7 FPGA platform
+- `*.mem` files: Memories used by the verilog for various lookup tables / content
+- `Justfile`, `flake*`, `*.tcl`: files for automated builds and tests
+
+## Running the Console
+
+Requires Xilinx Vivado and appropriate licenses to be installed
+
+First, build the console using `vivado -mode batch -script project.tcl`. Then, ensure `hw_server` is running and the FPGA is connected and run `vivado -mode batch -script upload.tcl`
+
+To load a game, format an SD card with FAT32 and a MBR partition table. Then place the game in the root directory with a `.ch8` file extension.
+
+### Inputs and Debug Display
+
+The two 7-segment displays will show the program counter and current opcode in 16-bit hex format. The rightmost three switches are used to select one of 8 roms on the SD card. The next 2 switches to the left are the color palette, and the 2 to the left of that are the emulator speed (20, 30, 200, or 1000 instructions per frame). After changing the game, remember to always reset the processor using the `CPU_RESET` button!
+
+### Code Layout
+
+The following is the overall hierarchy of the source files:
+
+- `src/console_top.v` - ties everything together
+  - `src/clk_gen.v` - generates synchronized clock signals for other modules
+  - `src/cpu.sv` - main processor code
+    - `src/cpu_alu.v`
+    - `src/cpu_bcd.sv` - BCD encoder
+    - `src/cpu_font.v` - font sprite lookup function
+  - `src/ram.v` - memory for the CPU
+  - `src/gfx_engine.v` - graphics processor
+    - `src/framebuffer.v`
+    - `src/vga_sync.v`
+    - `src/video_out.v`
+  - `src/sd_bootloader.v` - loads levels from the SD card
+    - `src/sd_controller.v`
+    - `src/spi_master.v`
+  - `src/audio.v`
+  - `src/ps2_keypad.v`
+  - `src/seg7_debug.v` - displays debugging information on the seven segment displays and other LEDs
+
+ 
