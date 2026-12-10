@@ -7,6 +7,7 @@ Made for EC311 2026 - Team: Working Green Line - Members: Rose, Jackie, Callie, 
 **Demo**: <https://www.youtube.com/watch?v=TODO>
 
 ![The FPGA running Skyward](doc/skyward.png)
+The game [Skyward](https://beyondloom.com/octo/play.html?p=skyward) running on an FPGA with this project.
 
 ## Project Structure
 - `src/`: Main Verilog/SystemVerilog sources
