@@ -577,3 +577,19 @@ module gfx_engine (
     end
 
 endmodule
+
+// This is where I used the most AI because 
+// I didn't know where to start. I first asked AI 
+// to write me a general outline of everything my 
+// engine should need. With that outline I tried my 
+// best to fill in what I can. I learned through the 
+// outline that the engine takes the commands and puts 
+// each through an FSM and was able to assign/make these. 
+// I did learn through AI that the CPU operates slower than 
+// the graphics engine, so I needed to detect the CPU's start signal. 
+// Most of the operations were attempted to be coded but were corrected 
+// with AI. I had the hardest time with the draw operation because it has 
+// so many processes that it was hard to account for all of them. For draw, 
+// I learned that I needed to start in IDLE, fetch the requisition sprite byte, 
+// store the sprite date, read the existing framebuffer pixel, and detect collisions. 
+
