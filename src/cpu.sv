@@ -6,17 +6,17 @@
 
 module CPU(
   // clocks and timing
-  input        tick_fsm,      // the FSM advances by one step on rising edge
-  input        tick_en_instr, // gate for CPU clock. enabled when the current tick should progress the CPU one cycle
-  input        tick_en_60hz , // gate for the timers. enabled 60 times per second to decrement them
+  input             tick_fsm,      // the FSM advances by one step on rising edge
+  input             tick_en_instr, // gate for CPU clock. enabled when the current tick should progress the CPU one cycle
+  input             tick_en_60hz , // gate for the timers. enabled 60 times per second to decrement them
   // resets
-  input        reset,     // CPU reset, hold through `tick_fsm` to reset everything EXCEPT the RPL flags
-  input        sys_reset, // the global reset signal, resets everything INCLUDING the RPL flags
+  input             reset,     // CPU reset, hold through `tick_fsm` to reset everything EXCEPT the RPL flags
+  input             sys_reset, // the global reset signal, resets everything INCLUDING the RPL flags
   // peripheral I/O
-  input [15:0] keeb,      // keyboard state, one-hot (but more than one can be hot) encoding
-  input  [3:0] keeb_last, // last key pressed, number encoding
-  input  [7:0] rand_src,  // random number
-  output       tone,      // indicate to the audio subsystem that it should play a tone
+  input      [15:0] keeb,      // keyboard state, one-hot (but more than one can be hot) encoding
+  input       [3:0] keeb_last, // last key pressed, number encoding
+  input       [7:0] rand_src,  // random number
+  output            tone,      // indicate to the audio subsystem that it should play a tone
   // memory
   output reg [15:0] mem_addr,
   input       [7:0] mem_read_data,
@@ -24,7 +24,7 @@ module CPU(
   output reg        mem_write_en,
   // --- GFX ---
   // High for one cycle to start a command; all the graphics outputs below must already hold the right values. Only sent when ‘gfx_busy’ is 0.
-  output reg gfx_start,
+  output reg        gfx_start,
   // Picks the command for the graphics
   // 0 → CLEAR
   // XO-CHIP also clears the screen when switching between lo-res and hi-res.
@@ -33,63 +33,64 @@ module CPU(
   // 3 → SCROLL RIGHT
   // 4 → SCROLL LEFT
   // 5 → SCROLL UP (XO-CHIP only)
-  output reg [2:0] gfx_cmd,
+  output reg  [2:0] gfx_cmd,
   // Value of VX/VY label: which is where the sprite’s left edge goes
-  output [7:0] gfx_x, gfx_y,
-  // For DRAW: dictates how many rows tall the sprite is (1-15; 0 means a 16x16 sprite, 1-15 means N rows and 8 wide). This is how the original CHIP-8 sprite works
+  output      [7:0] gfx_x, gfx_y,
+  // For DRAW: dictates how many rows tall the sprite is (1-15; 0 means a 16x16 sprite,
+  //     1-15 means N rows and 8 wide). This is how the original CHIP-8 sprite works
   // SUPER CHIP does 8x16 in lo-res mode when gfx_n is 0
   // For SCROLL DOWN/UP: dictates how many rows to scroll
-  output reg [3:0] gfx_n,
+  output reg  [3:0] gfx_n,
   // Value of I: the memory address of the sprite’s first byte. 16 bits for XO-CHIP
-  output [15:0] gfx_i,
+  output     [15:0] gfx_i,
   // Dictates which color layer(s) a command affects. Bit 0 = plane 1, bit 1 = plane 2.
   // SUPER-CHIP uses 1 plane, always 2’b01
   // XO-CHIP uses twice as many sprite bytes if both bits are set
-  output [1:0] gfx_plane,
+  output      [1:0] gfx_plane,
   // Dictates the current screen mode: 1 = 128 x 64, 0 = 64 x 32
-  output reg hires,
+  output reg        hires,
   // 1 while the graphics engine is still working, used so that the graphics engine isn’t given a command while it is executing one. The CPU should wait until it is 0 before running the next instruction
-  input gfx_busy,
+  input             gfx_busy,
   // After a DRAW, 1 if the spire turned off any pixel that was already on, else 0. The CPU copies it into VF so the game can detect hits
-  input gfx_collision,
+  input             gfx_collision,
   // --- Audio! ---
   // How fast the sound pattern plays, which dictates the pitch. The rate is 4000 x 2^((pitch - 64)/48) bits per second, so 64 = 4000 bits per second.
-  output reg [7:0] audio_pitch,
+  output reg  [7:0] audio_pitch,
   // A 128-bit (16 bytes) waveform that the audio module plays one bit at a time while tone is 1.
-  output reg [127:0] audio_pattern,
+  output reg [127:0]audio_pattern,
   // --- Debug Interface ---
   // The program counter. We can show this on the 7-segment display so we can see where the game is
-  output [15:0] dbg_pc,
+  output     [15:0] dbg_pc,
   // The instruction currently running, also can be shown on the 7-segment display for debugging purposes.
-  output [15:0] dbg_opcode,
+  output     [15:0] dbg_opcode,
   // 1 after exiting. Forces the CPU to stop until reset.
-  output reg halted,
+  output reg        halted,
   // Outputs a 1 if the CPU fetches a non-usable instruction. Forces the CPu to halt so the program counter and the opcode remain on the display, making debugging easier.
-  output reg bad_opcode, // ❗ even if this is partially implemented, it wont catch everything and some invalid inputs will cause UB
+  output reg        bad_opcode,
   // outputs 1 when waiting for the next tick_en_instr
-  output dbg_cycle_done,
-  output [7:0]dbg_regs[15:0],
-  output [7:0]dbg_saved_regs[15:0],
-  output [15:0]dbg_i,
-  output [3:0]dbg_sp,
-  output [11:0]dbg_stack[15:0],
-  output [7:0]dbg_tmdelay_val,
-  output [7:0]dbg_tmsound_val 
+  output            dbg_cycle_done,
+  output      [7:0] dbg_regs      [15:0],
+  output      [7:0] dbg_saved_regs[15:0],
+  output     [15:0] dbg_i,
+  output      [3:0] dbg_sp,
+  output     [11:0] dbg_stack     [15:0],
+  output      [7:0] dbg_tmdelay_val,
+  output      [7:0] dbg_tmsound_val 
 );
   // --- General Vx registers V0-VF ---
-  reg [7:0]regs[15:0];
+  reg  [7:0] regs       [15:0];
 
   // --- Saved Registers --- 
-  reg [7:0]saved_regs[15:0];
+  reg  [7:0] saved_regs [15:0];
 
   // --- Program Counter and Index Register---
   // 12-bit for the typical 4096 bytes of RAM (does long jump even exist?)
-  reg [11:0]pc;
+  reg [11:0] pc;
   reg [15:0] i;
 
   // --- THE STACK ---
-  reg [11:0]stack[15:0];
-  reg [3:0]sp; // this is the NUMBER OF ITEMS currently on the stack. stack_top @ sp-1
+  reg [11:0] stack      [15:0];
+  reg  [3:0] sp; // this is the NUMBER OF ITEMS currently on the stack. stack_top @ sp-1
 
   // --- ALU ---
   reg [7:0]alu_x;
@@ -103,6 +104,7 @@ module CPU(
       16'hC???: {alu_x, alu_y, alu_op} = {rand_src, kk, 4'h2};  // AND RAND&KK
       default:  {alu_x, alu_y, alu_op} = 20'd0;
     endcase
+
   wire [7:0]alu_result;
   wire      alu_flag;
   wire      alu_flag_set;
@@ -257,16 +259,13 @@ module CPU(
   // --- States ---
   // localparam SPRESET       = 6'b000000; // reset? or something? << NOT USED
   // ^^ not using state zero will mean the CPU will halt on power-on, and require a reset to properly "start"
-  //    this is.. good?
+  // 
   // -- GATED ON tick_en_instr --
   localparam SREADHI       = 6'b000001; // read opcode high byte
-  // S1B
   localparam SREADLO       = 6'b000010; // read opcode low byte
   // scomp* compute states
   localparam SCOMP_START   = 6'b000100;
-  // localparam SCOMP_ESETI   = 6'b001100; // for I <= NNN + Vx we need to use spec_adder twice, which takes an extra cycle
   localparam SCOMP_GFXWAIT = 6'b010100; // wait for gfx_busy to be zero
-  // localparam SCOMP_ALUWFLG = 6'b011100; // alu writeback flag
   // for large data transfer operations...
   localparam SCOMP_LD_SWMEM= 6'b100100; // save/write memory
   localparam SCOMP_LD_LFMEM= 6'b101100; // load/read memory
@@ -275,10 +274,7 @@ module CPU(
   localparam SCOMP_LD_LAUD2= 6'b100101; // save to audio buffer
   localparam SCOMP_LD_LDONE= 6'b101101; // clean up
 
-  // STAGE ONE - FETCH INSTRUCTION
-  // - read 2 bytes @ PC from ram -> `opcode`
-  // bytes in ram are ->>> HILO so we read HI of opcode and then LO
-
+  // jump to instruction
   task jump_instr(input [11:0] addr);
     // update PC
     pc <= addr;
@@ -291,33 +287,38 @@ module CPU(
     state <= SREADHI;
   endtask
 
+  // jump to next instruction
   task next_instr;
     jump_instr(pc + 11'd2);
   endtask
 
+  // jump to the instruction after the next one
   task skip_instr;
-    // TODO/FIXME known bug: this will fail to skip 0xF000 (LDI) instructions!
+    // FIXME known bug: this will fail to skip 0xF000 (LDI) instructions!
     jump_instr(pc + 11'd4);
   endtask
 
+  // call a procedure at <addr> - push to stack and jump
   task t_call(input [11:0] addr);
     sp <= sp + 1;
     stack[sp] <= pc + 11'd2;
     jump_instr(addr);
   endtask
 
+  // return from a procedure - pop the stack and jump
   task t_return();
-    sp <= sp - 1;
-    pc <= stack[sp - 1];
+    sp <= sp - 1;        // decrement stack pointer
+    pc <= stack[sp - 1]; // set PC to that (sp is still un-decremented, paralell assignment!)
     // put PC on the bus
-    mem_addr <= {4'd0, stack[sp - 1]}; // technically we could wire the last bit and it SHOULD work, but that's more liable to UB
-    mem_write_en <= 1'b0; // read!
+    mem_write_en <= 1'b0;              // read from
+    mem_addr <= {4'd0, stack[sp - 1]}; // top of stack (sp still un-decremented,)
     // update keyboard
     past_keeb <= keeb;
     // next state
     state <= SREADHI;
   endtask
 
+  // cond ? a.saturating_sub(1) : a
   function [7:0]sat_dec8_if(input[7:0]a, input cond);
     begin
       if (cond)
@@ -327,25 +328,29 @@ module CPU(
     end
   endfunction
 
+  // indexes used for loops resetting arrays.
+  // might be able to use the same variable, haven't tested
   integer reg_rst_i;
   integer rfl_rst_i;
   integer stack_rst_i;
+
   always @(posedge tick_fsm) if (reset || sys_reset) begin
-    // reset outputs!
+    // reset everything
     mem_addr       <= 16'h0200;
     mem_write_data <=  8'h00;
     mem_write_en   <=  1'b0;
 
-    gfx_start <= 1'b0;
+    gfx_start          <= 1'b0;
     gfx_plane_selected <= 2'b01; // select only plane 1, chip-8 default
-    hires     <= 1'b0;
+    hires              <= 1'b0;
 
-    audio_pitch <= 8'd64;
+    audio_pitch     <= 8'd64;
     audio_pattern <= 128'h00;
 
     for (reg_rst_i = 0; reg_rst_i < 16; reg_rst_i = reg_rst_i + 1)
       regs[reg_rst_i] <= 8'h00;
 
+    // flag registers only reset if `sys_reset`
     if (sys_reset)
       for (rfl_rst_i = 0; rfl_rst_i < 16; rfl_rst_i = rfl_rst_i + 1)
         saved_regs[rfl_rst_i] <= 8'h00;
@@ -377,6 +382,7 @@ module CPU(
     // handle timers AND timer instructions
     dt <= sat_dec8_if((state == SCOMP_START && opcode ==? 16'hF?15) ? regs[x] : dt, tick_en_60hz);
     st <= sat_dec8_if((state == SCOMP_START && opcode ==? 16'hF?18) ? regs[x] : st, tick_en_60hz);
+
     // normal execution
     casez (state)
       SREADHI: begin
@@ -567,6 +573,7 @@ module CPU(
         if (lw_offset < lw_end_offset)
           state <= SCOMP_LD_LFMEM;
       end
+      // done with a long memory operation
       SCOMP_LD_LDONE: begin
         mem_write_en <= 1'b0;
         next_instr();
