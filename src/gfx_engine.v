@@ -52,6 +52,17 @@ module gfx_engine (
 
     reg [3:0] state;
 
+    // The CPU runs on the slower tick_fsm clock, so `start` stays high for a whole
+    // tick_fsm period (~100 clk cycles). React only to its rising edge, otherwise a
+    // short command finishes, sees start still high, and runs again (a sprite drawn
+    // twice XORs itself away).
+    reg start_prev;
+    wire start_rise = start & ~start_prev;
+    always @(posedge clk) begin
+        if (rst) start_prev <= 1'b0;
+        else     start_prev <= start;
+    end
+
     // Internal Registers 
     // Saved CPU inputs
     reg [2:0] saved_cmd;
@@ -74,7 +85,7 @@ module gfx_engine (
     reg [1:0] subpixel;
 
     // Clear and scroll counters
-    reg [12:0] clear_count;
+    reg [12:0] clear_count = 13'd0;
     reg [12:0] scroll_count;
 
     // Coordinate convertions and calculations 
@@ -170,9 +181,10 @@ module gfx_engine (
             collision <= 1'b0;
 
             mem_addr <= 16'd0;
-            fb_addr <= 13'd0;
-            fb_write_en <= 2'b00;
+            fb_addr <= clear_count;
+            fb_write_en <= 2'b11;
             fb_write_data <= 2'b00;
+            clear_count <= clear_count + 1;
 
             saved_cmd <= 0;
             saved_x <= 0;
@@ -191,7 +203,6 @@ module gfx_engine (
             current_plane <= 0;
             subpixel <= 0;
 
-            clear_count <= 0;
             scroll_count <= 0;
 
         end
@@ -209,7 +220,7 @@ module gfx_engine (
 
                     busy <= 1'b0;
 
-                    if (start) begin
+                    if (start_rise) begin
 
                         busy <= 1'b1;
                         collision <= 1'b0;

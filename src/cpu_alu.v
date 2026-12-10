@@ -15,7 +15,7 @@ module CPU_ALU(input [7:0]vx, vy, input [3:0] op, output reg [7:0]result, output
       4'h4: {cin,addx,addy} = {1'b0,  vx,  vy}; // ADD
       4'h5: {cin,addx,addy} = {1'b1,  vx, ~vy}; // SUB x - y
       4'h7: {cin,addx,addy} = {1'b1, ~vx,  vy}; // SUB y - x
-      default: {cin,addy} = 9'd0;
+      default: {cin,addx,addy} = 17'd0;
     endcase
   end
 
@@ -27,9 +27,9 @@ module CPU_ALU(input [7:0]vx, vy, input [3:0] op, output reg [7:0]result, output
       4'h3: {result, flag, write_vf} = {vx ^ vy, 1'd0 , 1'b0}; // XOR
       4'h4: {result, flag, write_vf} = {adds   , addc , 1'b1}; // ADD
       4'h5: {result, flag, write_vf} = {adds   , addc , 1'b1}; // SUB x - y (is the carry flag correctly set when borrowing?)
-      4'h6: {result, flag, write_vf} = {vx>>1  , vx[0], 1'b1}; // SHR
+      4'h6: {result, flag, write_vf} = {vy>>1  , vy[0], 1'b1}; // SHR
       4'h7: {result, flag, write_vf} = {adds   , addc , 1'b1}; // SUB y - x (? same as ^^)
-      4'hE: {result, flag, write_vf} = {vx<<1  , vx[7], 1'b1}; // SHL
+      4'hE: {result, flag, write_vf} = {vy<<1  , vy[7], 1'b1}; // SHL
       default: {result, flag, write_vf} = {vx  , 1'd0 , 1'b0}; // COPY x
     endcase
   end

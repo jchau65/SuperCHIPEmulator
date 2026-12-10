@@ -71,7 +71,7 @@ module runner;
   reg        gfx_collision = 1'b0;
 
   wire  [7:0]audio_pitch;
-  wire  [7:0]audio_pattern[15:0];
+  wire[127:0]audio_pattern;
 
   wire [15:0]dbg_pc;
   wire [15:0]dbg_opcode;
@@ -83,16 +83,16 @@ module runner;
   wire  [7:0]dbg_saved_regs[15:0];
   wire [15:0]dbg_i;
   wire  [3:0]dbg_sp;
-  wire [11:1]dbg_stack[15:0];
+  wire [11:0]dbg_stack[15:0];
   wire  [7:0]dbg_tmdelay_val;
   wire  [7:0]dbg_tmsound_val;
 
   CPU cpu(.tick_fsm, .tick_en_instr, .tick_en_60hz, .reset, .sys_reset, .keeb, .keeb_last, .rand_src, .tone, .mem_addr, .mem_read_data, .mem_write_data, .mem_write_en, .gfx_start, .gfx_cmd, .gfx_x, .gfx_y, .gfx_n, .gfx_i, .gfx_plane, .hires, .gfx_busy, .gfx_collision, .audio_pitch, .audio_pattern, .dbg_pc, .dbg_opcode, .halted, .bad_opcode, .dbg_cycle_done, .dbg_regs, .dbg_saved_regs, .dbg_i, .dbg_sp, .dbg_stack, .dbg_tmdelay_val, .dbg_tmsound_val);
 
-  localparam MAX_NUM_TICKS = 10000;
+  localparam MAX_NUM_TICKS = 200000;
   integer tick_count = 0;
 
-  localparam INSTRS_PER_TMTICK = 20; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
+  localparam INSTRS_PER_TMTICK = 1000; // 1200Hz instructions for 20 cycles/frame 60Hz framerate
   integer tmtick_counter = 0;
 
   localparam TICKS_FOR_GPU = 5; // max # of cycles to wait for (ish) for a gpu op. actual # is randomized
@@ -142,7 +142,7 @@ module runner;
   task report_cpu_updates;
     $display("+cpu_updates tone=%h mem_addr=%h mem_write_data=%h mem_write_en=%h gfx_start=%h gfx_cmd=%h gfx_x=%h gfx_y=%h gfx_n=%h gfx_i=%h gfx_plane=%h hires=%h audio_pitch=%h", tone, mem_addr, mem_write_data, mem_write_en, gfx_start, gfx_cmd, gfx_x, gfx_y, gfx_n, gfx_i, gfx_plane, hires, audio_pitch);
 
-    $display("+cpu_state pc=%h opcode=%h halted=%h bad_opcode=%h cycle_done=%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h i=%h sp=%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h tmdelay_val=%h tmsound_val=%h", dbg_pc, dbg_opcode, halted, bad_opcode, dbg_cycle_done, dbg_regs[0], dbg_regs[1], dbg_regs[2], dbg_regs[3], dbg_regs[4], dbg_regs[5], dbg_regs[6], dbg_regs[7], dbg_regs[8], dbg_regs[9], dbg_regs[10], dbg_regs[11], dbg_regs[12], dbg_regs[13], dbg_regs[14], dbg_regs[15], dbg_saved_regs[0], dbg_saved_regs[1], dbg_saved_regs[2], dbg_saved_regs[3], dbg_saved_regs[4], dbg_saved_regs[5], dbg_saved_regs[6], dbg_saved_regs[7], dbg_saved_regs[8], dbg_saved_regs[9], dbg_saved_regs[10], dbg_saved_regs[11], dbg_saved_regs[12], dbg_saved_regs[13], dbg_saved_regs[14], dbg_saved_regs[15], dbg_i, dbg_sp, {dbg_stack[0], 1'b0}, {dbg_stack[1], 1'b0}, {dbg_stack[2], 1'b0}, {dbg_stack[3], 1'b0}, {dbg_stack[4], 1'b0}, {dbg_stack[5], 1'b0}, {dbg_stack[6], 1'b0}, {dbg_stack[7], 1'b0}, {dbg_stack[8], 1'b0}, {dbg_stack[9], 1'b0}, {dbg_stack[10], 1'b0}, {dbg_stack[11], 1'b0}, {dbg_stack[12], 1'b0}, {dbg_stack[13], 1'b0}, {dbg_stack[14], 1'b0}, {dbg_stack[15], 1'b0}, dbg_tmdelay_val, dbg_tmsound_val);
+    $display("+cpu_state pc=%h opcode=%h halted=%h bad_opcode=%h cycle_done=%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h r=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h s=,%h i=%h sp=%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h p=,%h tmdelay_val=%h tmsound_val=%h", dbg_pc, dbg_opcode, halted, bad_opcode, dbg_cycle_done, dbg_regs[0], dbg_regs[1], dbg_regs[2], dbg_regs[3], dbg_regs[4], dbg_regs[5], dbg_regs[6], dbg_regs[7], dbg_regs[8], dbg_regs[9], dbg_regs[10], dbg_regs[11], dbg_regs[12], dbg_regs[13], dbg_regs[14], dbg_regs[15], dbg_saved_regs[0], dbg_saved_regs[1], dbg_saved_regs[2], dbg_saved_regs[3], dbg_saved_regs[4], dbg_saved_regs[5], dbg_saved_regs[6], dbg_saved_regs[7], dbg_saved_regs[8], dbg_saved_regs[9], dbg_saved_regs[10], dbg_saved_regs[11], dbg_saved_regs[12], dbg_saved_regs[13], dbg_saved_regs[14], dbg_saved_regs[15], dbg_i, dbg_sp, dbg_stack[0], dbg_stack[1], dbg_stack[2], dbg_stack[3], dbg_stack[4], dbg_stack[5], dbg_stack[6], dbg_stack[7], dbg_stack[8], dbg_stack[9], dbg_stack[10], dbg_stack[11], dbg_stack[12], dbg_stack[13], dbg_stack[14], dbg_stack[15], dbg_tmdelay_val, dbg_tmsound_val);
   endtask
 
   task init_external;
@@ -295,7 +295,7 @@ module runner;
     for (z=0;z<'hA0;z=z+1)
       mem[z+'h50] = large_font[z];
 
-    fd = $fopen("roms/3-corax+.ch8", "rb");
+    fd = $fopen("roms/current.ch8", "rb");
     if (fd == 0) begin
       $display("failed to load ROM, $fopen returned %d", fd);
       $finish;
@@ -330,6 +330,13 @@ module runner;
       tick();
       report_cpu_updates();
       step_external();
+      if (tick_count >= 50000 && tick_count < 51000) begin
+        keeb[3] = 1'b1;
+        keeb_last = 4'd3;
+      end
+      // if (tick_count >= 52000) begin
+      //   keeb[3] = 1'b0;
+      // end
     end
 
     #10 $finish;
