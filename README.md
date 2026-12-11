@@ -4,7 +4,7 @@ A complete implementation of the XO-CHIP 8-bit Fantasy Console for FPGAs (specif
 
 Made for EC311 2026 - Team: Working Green Line - Members: Rose, Jackie, Callie, Kai (Jiayi)
 
-**Demo**: <https://youtu.be/UenoZX0fRlQ>
+**Demo**: <https://youtu.be/WN4PhxXelBY>
 
 ![The FPGA running Skyward](doc/skyward.png)
 The game [Skyward](https://beyondloom.com/octo/play.html?p=skyward) running on an FPGA with this project.
