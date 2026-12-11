@@ -2,6 +2,8 @@
 // parses mbr/vbr, scans fat32 root directory for the game_sel-th .ch8/.xo8 rom,
 // follows fat32 cluster chains, streams bytes into ram_64k starting at 16'h0200,
 // outputs 4x rom colors, configurable ipf speed, and extra flags, and asserts load_done
+// ai usage statement - ai was used for this piece of code. it was tested and verified
+// against a working emulator and manually looked through to confirm no errors
 
 module sd_bootloader #(
     parameter [15:0]  ROM_BASE_ADDR    = 16'h0200, // standard chip-8 / xo-chip program entry address
