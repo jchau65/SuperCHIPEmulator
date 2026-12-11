@@ -1,6 +1,8 @@
 // sd card initialization and cmd17 512-byte block reader
 // runs cmd0 -> cmd8 -> cmd55/acmd41 -> cmd58 card initialization, switches to
 // fast spi clock, and streams 512-byte sectors for requested lba addresses
+// ai usage statement - ai was used for this piece of code. it was tested and verified
+// against a working emulator and manually looked through to confirm no errors
 
 module sd_controller (
     // clock, reset, and card status outputs
